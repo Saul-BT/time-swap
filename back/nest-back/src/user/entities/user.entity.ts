@@ -71,6 +71,10 @@ export class User {
     @Column({ type: 'boolean', default: false })
     twoFactorCode!: boolean;
 
+    /** The member confirmed they own `mail`. Same column as PR #35. */
+    @Column({ type: 'boolean', default: false })
+    verified!: boolean;
+
     /**
      * Relación con la columna que almacena los OneTimePassword que se gestionan
      * junto a los 2FA

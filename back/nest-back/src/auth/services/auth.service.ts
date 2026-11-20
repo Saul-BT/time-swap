@@ -341,6 +341,7 @@ export class AuthService {
             language: register.language,
         });
 
+        await this.userService.markVerified(targetUser.id);
         register.acceptedAt = new Date();
         await this.verifyRepository.save(register);
 

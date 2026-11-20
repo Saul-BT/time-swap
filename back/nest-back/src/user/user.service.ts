@@ -13,6 +13,7 @@ import { TemporalOtp } from './entities/temporal-2fa.entity';
 import { User } from './entities/user.entity';
 import { Language } from './enums/language.enum';
 import { UserOutput } from './interfaces/user.output.interface';
+import { MemberIdentityDto, toMemberIdentity } from './member-identity';
 import { AllUsersOutputDto, UserInfoDTO } from './dto-outputs/all-users.output.dto';
 import { PaginatedResponse } from 'src/common/dtos/paginated-output.dto';
 import { OrderUsers } from './enums/order-user.enum';
@@ -108,6 +109,16 @@ export class UserService {
         const { ...result } = fullResult;
 
         return result;
+    }
+
+    async markVerified(id: number): Promise<void> {
+        await this.userRepository.update({ id }, { verified: true });
+    }
+
+    async getMemberIdentity(id: number): Promise<MemberIdentityDto> {
+        const user = await this.userRepository.findOneBy({ id });
+        if (!user) throw new ErrorManager('NOT_FOUND', 'User not found');
+        return toMemberIdentity(user);
     }
 
     /**
