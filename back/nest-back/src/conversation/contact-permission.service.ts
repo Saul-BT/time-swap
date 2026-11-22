@@ -1,22 +1,15 @@
 import { Injectable } from '@nestjs/common';
+import { ContactRequestService } from '../contact-request/contact-request.service';
 
 @Injectable()
 export class ContactPermissionService {
+    constructor(private readonly contactRequests: ContactRequestService) {}
+
     /**
-     * ADR 0003: solo una solicitud de contacto ACEPTADA habilita la conversación.
-     *
-     * TODO (issue #26): cuando exista la gestión de solicitudes, consultar aquí
-     * si hay una solicitud ACCEPTED entre las dos personas para este anuncio
-     * (y comprobar bloqueos cuando existan).
-     *
-     * Mientras tanto, se deniega por defecto.
+     * ADR 0003: only an accepted contact request opens the conversation.
+     * TODO(CON-08): also deny when either member blocked the other, once blocks exist.
      */
-    // eslint-disable-next-line @typescript-eslint/require-await
-    async canStartConversation(
-        _requesterId: number,
-        _ownerId: number,
-        _listingId: number,
-    ): Promise<boolean> {
-        return false;
+    canStartConversation(requesterId: number, ownerId: number, listingId: number): Promise<boolean> {
+        return this.contactRequests.hasAccepted(requesterId, ownerId, listingId);
     }
 }

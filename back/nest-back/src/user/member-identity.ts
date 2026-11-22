@@ -32,11 +32,15 @@ export function initialsOf(name: string): string {
 }
 
 export function toMemberIdentity(user: Pick<User, 'name' | 'nickname' | 'mail' | 'verified'>): MemberIdentityDto {
-    const name = user.name?.trim() || user.nickname;
+    const name = displayName(user);
     return {
         name,
         initials: initialsOf(name),
         maskedEmail: maskEmail(user.mail),
         emailVerified: user.verified,
     };
+}
+
+export function displayName(user: Pick<User, 'name' | 'nickname'>): string {
+    return user.name?.trim() || user.nickname;
 }
