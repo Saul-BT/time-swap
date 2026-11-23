@@ -38,6 +38,7 @@ export async function createListing(
             mode: ListingMode.REMOTE,
             duration: '1 h',
             status: ListingStatus.ACTIVE,
+            expiresAt: new Date(Date.now() + 60 * 86_400_000),
             category,
             author,
             ...extra,

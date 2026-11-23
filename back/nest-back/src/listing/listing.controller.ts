@@ -12,6 +12,7 @@ import { SearchListingDTO } from "./dto/search-listing.dto";
 import { PaginatedResponse } from "src/common/dtos/paginated-output.dto";
 import { ListingMode } from "./enums/listing-mode.enum";
 import { ErrorManager } from "src/common/error-handling/error.manager";
+import { MyListingsOutputDto } from "./dto-outputs/my-listings.output.dto";
 
 
 @ApiBearerAuth()
@@ -53,6 +54,14 @@ export class ListingController {
         return this.listingService.search(searchDto);
     }
 
+    @Get('mine')
+    @Auth(Role.ADMIN, Role.USER)
+    @ApiOperation({ summary: 'Mis anuncios: activos, pausados y caducados, con resumen' })
+    @ApiResponse({ status: 200, type: MyListingsOutputDto })
+    async mine(@ActiveUser() user: UserActiveInterface): Promise<MyListingsOutputDto> {
+        return this.listingService.mine(user);
+    }
+
     @Get(':id')
     @ApiOperation({ summary: 'Buscar anuncio por ID' })
     @ApiResponse({ status: 200, description: 'Anuncio encontrado', type: ListingOutputDto })
@@ -79,6 +88,30 @@ export class ListingController {
     @ApiBadRequestResponse({ description: 'No se pudo encontrar o modificar.' })
     async cancel(@ActiveUser() user: UserActiveInterface, @Param('id', ParseIntPipe) id: number) {
         return this.listingService.cancel(user, id);
+    }
+
+    @Post(':id/pause')
+    @Auth(Role.ADMIN, Role.USER)
+    @ApiOperation({ summary: 'Pausar: deja de aceptar solicitudes; la caducidad sigue corriendo' })
+    @ApiResponse({ status: 201, type: ListingOutputDto })
+    async pause(@ActiveUser() user: UserActiveInterface, @Param('id', ParseIntPipe) id: number): Promise<ListingOutputDto> {
+        return this.listingService.pause(user, id);
+    }
+
+    @Post(':id/resume')
+    @Auth(Role.ADMIN, Role.USER)
+    @ApiOperation({ summary: 'Reactivar un anuncio pausado que no ha caducado' })
+    @ApiResponse({ status: 201, type: ListingOutputDto })
+    async resume(@ActiveUser() user: UserActiveInterface, @Param('id', ParseIntPipe) id: number): Promise<ListingOutputDto> {
+        return this.listingService.resume(user, id);
+    }
+
+    @Post(':id/renew')
+    @Auth(Role.ADMIN, Role.USER)
+    @ApiOperation({ summary: 'Renovar: vuelve a activo con una nueva fecha de caducidad' })
+    @ApiResponse({ status: 201, type: ListingOutputDto })
+    async renew(@ActiveUser() user: UserActiveInterface, @Param('id', ParseIntPipe) id: number): Promise<ListingOutputDto> {
+        return this.listingService.renew(user, id);
     }
 
     @Delete(':id')

@@ -18,6 +18,7 @@ import { Listing } from 'src/listing/entities/listing.entity';
 import { ListingKind } from 'src/listing/enums/listing-kind.enum';
 import { ListingMode } from 'src/listing/enums/listing-mode.enum';
 import { ListingStatus } from 'src/listing/enums/listing-status.enum';
+import { listingTtlMs } from 'src/common/config/domain-config';
 
 @Injectable()
 export class SeederService {
@@ -303,6 +304,7 @@ export class SeederService {
             listingData.duration = '1h';
             listingData.location = 'Seeded location';
             listingData.author = user;
+            listingData.expiresAt = new Date(Date.now() + listingTtlMs());
 
             //create one for each status
             const listingActive = this.listingRepository.create({

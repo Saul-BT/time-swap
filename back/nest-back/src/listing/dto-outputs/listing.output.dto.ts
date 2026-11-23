@@ -20,6 +20,8 @@ export class ListingOutputDto {
     @ApiProperty() authorId!: number;
     @ApiProperty() authorName!: string;
     @ApiProperty({ nullable: true, type: String }) area?: string;
+    /** Effective status: an active or paused listing past `expiresAt` reads as `expired`. */
     @ApiProperty({ enum: ListingStatus }) status!: ListingStatus;
     @ApiProperty() createdAt!: Date;
+    @ApiProperty({ nullable: true, type: Date }) expiresAt!: Date | null;
 }
