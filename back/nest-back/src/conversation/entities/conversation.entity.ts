@@ -1,4 +1,5 @@
 import {
+    Column,
     CreateDateColumn,
     Entity,
     ManyToOne,
@@ -29,6 +30,13 @@ export class Conversation {
     // El dueño del anuncio (el autor)
     @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
     owner!: User;
+
+    // Último mensaje que cada parte ha visto. Todo lo posterior de la otra parte cuenta como no leído.
+    @Column({ type: 'int', default: 0 })
+    requesterLastReadMessageId!: number;
+
+    @Column({ type: 'int', default: 0 })
+    ownerLastReadMessageId!: number;
 
     @OneToMany(() => Message, (message) => message.conversation)
     messages!: Message[];

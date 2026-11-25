@@ -34,6 +34,7 @@ describe('ContactRequestService (Postgres)', () => {
             dataSource.getRepository(Message),
             dataSource.getRepository(Listing),
             new ContactPermissionService(service),
+            bus,
         );
     });
 

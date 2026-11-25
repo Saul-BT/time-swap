@@ -8,6 +8,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Listing } from '../../listing/entities/listing.entity';
 import { ListingStatus } from '../../listing/enums/listing-status.enum';
 import { ContactPermissionService } from '../contact-permission.service';
+import { MemberNotices } from '../../notices/member-notices.service';
 import { ConversationService } from '../conversation.service';
 import { Conversation } from '../entities/conversation.entity';
 import { Message } from '../entities/message.entity';
@@ -34,7 +35,7 @@ const existingConversation = {
 
 describe('ConversationService', () => {
     let service: ConversationService;
-    let conversationRepo: { findOne: jest.Mock; find: jest.Mock; save: jest.Mock; create: jest.Mock };
+    let conversationRepo: { findOne: jest.Mock; find: jest.Mock; save: jest.Mock; create: jest.Mock; update: jest.Mock };
     let messageRepo: { find: jest.Mock; save: jest.Mock; create: jest.Mock };
     let listingRepo: { findOne: jest.Mock };
     let permission: { canStartConversation: jest.Mock };
@@ -45,6 +46,7 @@ describe('ConversationService', () => {
             find: jest.fn(),
             save: jest.fn(),
             create: jest.fn((x) => x),
+            update: jest.fn(),
         };
         messageRepo = { find: jest.fn(), save: jest.fn(), create: jest.fn((x) => x) };
         listingRepo = { findOne: jest.fn() };
@@ -57,6 +59,7 @@ describe('ConversationService', () => {
                 { provide: getRepositoryToken(Message), useValue: messageRepo },
                 { provide: getRepositoryToken(Listing), useValue: listingRepo },
                 { provide: ContactPermissionService, useValue: permission },
+                MemberNotices,
             ],
         }).compile();
 

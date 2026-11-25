@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import { Conversation } from '../../conversation/entities/conversation.entity';
 import { ListingKind } from '../../listing/enums/listing-kind.enum';
+import { MemberNotices } from '../../notices/member-notices.service';
 import { AgreementService } from '../agreement.service';
 import { ProposeAgreementDto } from '../dto/propose-agreement.dto';
 import { AgreementAcceptance } from '../entities/agreement-acceptance.entity';
@@ -105,7 +106,7 @@ describe('AgreementService', () => {
         };
 
         const module: TestingModule = await Test.createTestingModule({
-            providers: [AgreementService, { provide: DataSource, useValue: dataSource }],
+            providers: [AgreementService, MemberNotices, { provide: DataSource, useValue: dataSource }],
         }).compile();
 
         service = module.get(AgreementService);

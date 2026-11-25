@@ -17,5 +17,6 @@ import { Message } from './entities/message.entity';
     ],
     controllers: [ConversationController],
     providers: [ConversationService, ContactPermissionService],
+    exports: [ConversationService],
 })
 export class ConversationModule {}
