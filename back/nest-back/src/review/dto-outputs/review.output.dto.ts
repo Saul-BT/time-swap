@@ -6,5 +6,6 @@ export class ReviewOutputDto {
     @ApiProperty() description?: string;
     @ApiProperty() authorId!: number;
     @ApiProperty() reviewedId!: number;
+    @ApiProperty() exchangeId!: number;
     @ApiProperty() createdAt!: Date;
 }

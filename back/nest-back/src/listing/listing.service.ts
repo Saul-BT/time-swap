@@ -18,7 +18,6 @@ import { MemberNotices } from "src/notices/member-notices.service";
 import { MyListingsOutputDto } from "./dto-outputs/my-listings.output.dto";
 import { effectiveListingStatus } from "./listing-availability";
 import { OWN_LISTING_STATUSES, summariseOwnListings } from "./own-listings-summary";
-import { Review } from "./entities/review.entity";
 import { mapListingOutput } from "./utils";
 
 
@@ -29,8 +28,6 @@ export class ListingService {
     constructor (
         @InjectRepository(Listing)
         private readonly listingRepository: Repository<Listing>,
-        @InjectRepository(Review)
-        private readonly reviewRepository: Repository<Review>,
         @Inject(CategoryService)
         private readonly categoryService: CategoryService,
         @Inject(UserService)
@@ -125,7 +122,7 @@ export class ListingService {
     async getById(id: number): Promise<ListingOutputDto> {
         const listing = await this.listingRepository.findOne({
             where: { id },
-            relations: { category:true, author: true, reviews: true }
+            relations: { category:true, author: true }
         })
 
         if (!listing) {
@@ -133,19 +130,6 @@ export class ListingService {
         }
 
         return mapListingOutput(listing);
-    }
-
-    async getByIdRaw(id: number): Promise<Listing> {
-        const listing = await this.listingRepository.findOne({
-            where: { id },
-            relations: { category:true, author: true, reviews: true }
-        })
-
-        if (!listing) {
-            throw new ErrorManager('NOT_FOUND', 'Listing not found');
-        }
-
-        return listing;
     }
 
     async search(searchDto: SearchListingDTO): Promise<PaginatedResponse<ListingOutputDto>> {
@@ -217,9 +201,6 @@ export class ListingService {
         }
 
         query.leftJoinAndSelect('listing.author', 'user');
-
-        query.leftJoinAndSelect('listing.reviews', 'review')
-            .leftJoinAndSelect('review.author', 'author');
 
         if (!searchDto.page)
             searchDto.page = 1;
