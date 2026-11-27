@@ -30,6 +30,7 @@ import { NoticesModule } from './notices/notices.module';
 import { ExpiryModule } from './expiry/expiry.module';
 import { ReviewModule } from './review/review.module';
 import { DisputeModule } from './dispute/dispute.module';
+import { RealtimeModule } from './realtime/realtime.module';
 
 const envFile = `.env.${process.env.NODE_ENV || 'development'}`; // Recuperar el nombre del .env
 dotenv.config({ path: envFile }); // Configurar la variable global para el .env
@@ -110,6 +111,7 @@ dotenv.config({ path: envFile }); // Configurar la variable global para el .env
         ExpiryModule,
         ReviewModule,
         DisputeModule,
+        RealtimeModule,
         NodemailerModule,
         //I18nValidatorModule,
         MailModule,

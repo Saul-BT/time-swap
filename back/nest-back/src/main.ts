@@ -20,6 +20,7 @@ import { LogginInterceptor } from './common/interceptors/loggin.interceptor';
 import { EndpointLogInterceptor } from './common/interceptors/endpoints-log.interceptor';
 import { CollapsePlugin } from './common/swagger/collapse.plugin';
 import { SeederService } from './seeder/seeder.service';
+import { RedisIoAdapter } from './realtime/redis-io.adapter';
 
 async function bootstrap() {
     const envFile = `.env.${process.env.NODE_ENV || 'development'}`; // Recuperar el nombre del .env
@@ -67,6 +68,9 @@ async function bootstrap() {
             },*/
         }),
     );
+    const ioAdapter = new RedisIoAdapter(app); // Avisos en tiempo real compartidos entre instancias (ADR 0017)
+    await ioAdapter.connectToRedis();
+    app.useWebSocketAdapter(ioAdapter);
     app.use(helmet());
     app.enableCors({
         origin: 'http://localhost:3000', //todo get frontend url from .env
