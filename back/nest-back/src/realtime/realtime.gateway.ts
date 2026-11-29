@@ -4,6 +4,7 @@ import { OnGatewayConnection, OnGatewayDisconnect, WebSocketGateway, WebSocketSe
 import type { Server, Socket } from 'socket.io';
 import type { UserActiveInterface } from '../common/interfaces/user-active.interface';
 import { MemberNotices } from '../notices/member-notices.service';
+import { REALTIME_AUDIENCE, type RealtimeTicketPayload, realtimeTicketSecret } from './realtime-ticket';
 
 export const NOTICES_NAMESPACE = '/notices';
 
@@ -52,13 +53,11 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
         const token = tokenOf(client);
         try {
             if (!token) throw new Error('missing token');
-            const payload = await this.jwtService.verifyAsync<UserActiveInterface & { exp?: number }>(token, {
-                secret: process.env.JWT_SECRET,
-            });
-            if (!payload.validated) throw new Error('not validated');
+            const { id, validated, sessionExp } = await this.verify(token);
+            if (!validated) throw new Error('not validated');
 
-            await client.join(roomOf(payload.id));
-            if (payload.exp) this.expireAt(client, payload.exp * 1000);
+            await client.join(roomOf(id));
+            if (sessionExp) this.expireAt(client, sessionExp * 1000);
         } catch {
             client.emit(SESSION_EXPIRED);
             client.disconnect(true);
@@ -69,6 +68,22 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
         const timer = this.expiryTimers.get(client.id);
         if (timer) clearTimeout(timer);
         this.expiryTimers.delete(client.id);
+    }
+
+    /** A ticket from `POST /me/realtime-ticket`, or an access token for non-browser clients. */
+    private async verify(token: string): Promise<{ id: number; validated: boolean; sessionExp?: number }> {
+        try {
+            const ticket = await this.jwtService.verifyAsync<RealtimeTicketPayload>(token, {
+                secret: realtimeTicketSecret(),
+                audience: REALTIME_AUDIENCE,
+            });
+            return { id: ticket.id, validated: ticket.validated, sessionExp: ticket.sessionExp };
+        } catch {
+            const access = await this.jwtService.verifyAsync<UserActiveInterface & { exp?: number }>(token, {
+                secret: process.env.JWT_SECRET,
+            });
+            return { id: access.id, validated: access.validated, sessionExp: access.exp };
+        }
     }
 
     private expireAt(client: Socket, at: number): void {

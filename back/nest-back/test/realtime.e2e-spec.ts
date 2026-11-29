@@ -5,6 +5,7 @@ import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { ContactRequestModule } from '../src/contact-request/contact-request.module';
 import { ConversationModule } from '../src/conversation/conversation.module';
+import { MeModule } from '../src/me/me.module';
 import type { ContactRequestOutputDto } from '../src/contact-request/dto-outputs/contact-request.output.dto';
 import type { MemberNotice } from '../src/notices/member-notice';
 import { NOTICES_NAMESPACE, SESSION_EXPIRED } from '../src/realtime/realtime.gateway';
@@ -20,7 +21,7 @@ describe('Realtime notices (e2e)', () => {
     const sockets: Socket[] = [];
 
     beforeAll(async () => {
-        ({ app, dataSource } = await createTestApp([ContactRequestModule, ConversationModule, RealtimeModule]));
+        ({ app, dataSource } = await createTestApp([ContactRequestModule, ConversationModule, RealtimeModule, MeModule]));
         await app.listen(0);
         url = `${await app.getUrl()}${NOTICES_NAMESPACE}`.replace('[::1]', 'localhost');
     });
@@ -86,6 +87,18 @@ describe('Realtime notices (e2e)', () => {
             .set('Authorization', bearer(app, owner))
             .expect(200);
         expect(reread.body).toEqual([expect.objectContaining({ id: sent.body.id })]);
+    });
+
+    it('opens the socket with a short-lived ticket that is useless over HTTP', async () => {
+        const member = await createUser(dataSource, 'Dani');
+        const issued = await request(app.getHttpServer())
+            .post('/api/v1/me/realtime-ticket')
+            .set('Authorization', bearer(app, member))
+            .expect(201);
+        const { ticket } = issued.body as { ticket: string };
+
+        await expect(connect(ticket)).resolves.toBeDefined();
+        await request(app.getHttpServer()).get('/api/v1/me').set('Authorization', `Bearer ${ticket}`).expect(401);
     });
 
     it('drops a socket without a valid token', async () => {
