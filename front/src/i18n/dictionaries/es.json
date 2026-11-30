@@ -111,6 +111,7 @@
           "label": "Propuesta de acuerdo · versión {version}",
           "title": "{listing} con {name}",
           "detail": "{when} · {mode} · {hours} en créditos.",
+          "noDate": "Sin fecha",
           "mark": "Responder a {name}",
           "dueSoon": "propuesta de {name}",
           "primary": "Revisar",
@@ -214,8 +215,34 @@
         "reason": "Sin conexión: podrás responder al recuperar la red."
       },
       "live": {
-        "update": "{name} aceptó tu propuesta de «{listing}».",
-        "action": "Ver acuerdo"
+        "contactRequest": {
+          "text": "{name} quiere hablar contigo sobre «{listing}».",
+          "action": "Ver solicitud"
+        },
+        "contactAccepted": {
+          "text": "{name} aceptó tu solicitud sobre «{listing}».",
+          "action": "Escribir"
+        },
+        "message": {
+          "text": "{name} te ha escrito sobre «{listing}».",
+          "action": "Leer"
+        },
+        "proposal": {
+          "text": "{name} te ha enviado una propuesta de «{listing}».",
+          "action": "Revisar"
+        },
+        "proposalResponded": {
+          "text": "{name} respondió a tu propuesta de «{listing}».",
+          "action": "Ver acuerdo"
+        },
+        "exchange": {
+          "text": "{name} actualizó el intercambio de «{listing}».",
+          "action": "Ver intercambio"
+        },
+        "other": {
+          "text": "Hay novedades sobre «{listing}».",
+          "action": "Ver"
+        }
       }
     },
     "firstTime": {

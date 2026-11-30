@@ -5,6 +5,7 @@ import { isBackendError, type SignInErrorId } from "@/data/types";
 import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { localizePath } from "@/i18n/routes";
 import { cookies } from "next/headers";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/session/tokens";
 
 /**
  * The locale is bound by the page: `next/root-params` is not available
@@ -53,13 +54,14 @@ export async function signIn(
     const cookieStore = await cookies();
 
     cookieStore.set(
-      'accessToken',
+      SESSION_COOKIE.access,
       data.backend_tokens.access_token,
-      {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-      },
+      sessionCookieOptions,
+    );
+    cookieStore.set(
+      SESSION_COOKIE.refresh,
+      data.backend_tokens.refresh_token,
+      sessionCookieOptions,
     );
   }
   catch (err) {

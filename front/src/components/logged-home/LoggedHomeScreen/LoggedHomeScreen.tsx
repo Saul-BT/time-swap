@@ -17,6 +17,7 @@ import HomeNotice from "../HomeNotice";
 import LoggedHomeBoard from "../LoggedHomeBoard";
 import OwnListingsBar from "../OwnListingsBar";
 import PendingRow from "../PendingRow";
+import ResyncButton from "../ResyncButton";
 import WaitingRow from "../WaitingRow";
 import {
   LoggedHomeScreenDateLine,
@@ -123,12 +124,7 @@ export default async function LoggedHomeScreen({
     <HomeNotice
       icon={WifiOff}
       title={notices.offline.title}
-      actions={
-        // TODO(api): retry the sync once the member-home endpoint exists.
-        <Button variant="outlined" size="small">
-          {notices.offline.retry}
-        </Button>
-      }
+      actions={<ResyncButton label={notices.offline.retry} />}
     >
       {interpolate(notices.offline.body, {
         when: formatElapsed(locale, home.sync.lastSyncedAt, now),
@@ -138,9 +134,11 @@ export default async function LoggedHomeScreen({
     <HomeNotice
       icon={Radio}
       // TODO(routes): point at the conversation once chat has a route.
-      actions={<Link href="#">{notices.live.action}</Link>}
+      actions={
+        <Link href="#">{notices.live[home.liveUpdate.kind].action}</Link>
+      }
     >
-      {interpolate(notices.live.update, {
+      {interpolate(notices.live[home.liveUpdate.kind].text, {
         name: home.liveUpdate.counterpart,
         listing: home.liveUpdate.listing,
       })}

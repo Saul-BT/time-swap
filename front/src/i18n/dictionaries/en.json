@@ -111,6 +111,7 @@
           "label": "Agreement proposal · version {version}",
           "title": "{listing} with {name}",
           "detail": "{when} · {mode} · {hours} in credits.",
+          "noDate": "No date yet",
           "mark": "Reply to {name}",
           "dueSoon": "proposal from {name}",
           "primary": "Review",
@@ -214,8 +215,34 @@
         "reason": "Offline: you can reply once you're back online."
       },
       "live": {
-        "update": "{name} accepted your proposal for “{listing}”.",
-        "action": "See agreement"
+        "contactRequest": {
+          "text": "{name} would like to talk about “{listing}”.",
+          "action": "See request"
+        },
+        "contactAccepted": {
+          "text": "{name} accepted your request about “{listing}”.",
+          "action": "Write"
+        },
+        "message": {
+          "text": "{name} wrote to you about “{listing}”.",
+          "action": "Read"
+        },
+        "proposal": {
+          "text": "{name} sent you a proposal for “{listing}”.",
+          "action": "Review"
+        },
+        "proposalResponded": {
+          "text": "{name} answered your proposal for “{listing}”.",
+          "action": "See agreement"
+        },
+        "exchange": {
+          "text": "{name} updated the exchange for “{listing}”.",
+          "action": "See exchange"
+        },
+        "other": {
+          "text": "There is news about “{listing}”.",
+          "action": "See"
+        }
       }
     },
     "firstTime": {

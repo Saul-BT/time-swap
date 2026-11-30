@@ -2,6 +2,46 @@ import { type NextRequest, NextResponse } from "next/server";
 import { isLocale, LOCALES } from "@/i18n/config";
 import { localizedSlugPairs, matchPath } from "@/i18n/routes";
 import { negotiateLocale } from "@/lib/i18n/negotiateLocale";
+import {
+  isExpired,
+  refreshTokens,
+  SESSION_COOKIE,
+  sessionCookieOptions,
+} from "@/lib/session/tokens";
+
+/**
+ * Server Components cannot write cookies, so an expired access token is
+ * swapped here, before the page renders. The new cookies go both to the
+ * browser and to this same request.
+ */
+async function refreshSession(
+  request: NextRequest,
+): Promise<NextResponse | undefined> {
+  const access = request.cookies.get(SESSION_COOKIE.access)?.value;
+  const refresh = request.cookies.get(SESSION_COOKIE.refresh)?.value;
+  const backendUrl = process.env.BACKEND_URL;
+  if (!refresh || !backendUrl || !isExpired(access)) return undefined;
+
+  const tokens = await refreshTokens(backendUrl, refresh);
+  if (!tokens) return undefined;
+
+  request.cookies.set(SESSION_COOKIE.access, tokens.access_token);
+  request.cookies.set(SESSION_COOKIE.refresh, tokens.refresh_token);
+  const response = NextResponse.next({
+    request: { headers: request.headers },
+  });
+  response.cookies.set(
+    SESSION_COOKIE.access,
+    tokens.access_token,
+    sessionCookieOptions,
+  );
+  response.cookies.set(
+    SESSION_COOKIE.refresh,
+    tokens.refresh_token,
+    sessionCookieOptions,
+  );
+  return response;
+}
 
 /**
  * Two jobs, both about the locale segment. A request without one is sent to
@@ -10,7 +50,7 @@ import { negotiateLocale } from "@/lib/i18n/negotiateLocale";
  * single URL per language. `proxy.ts` is Next 16's name for the former
  * `middleware.ts`.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const hasLocale = LOCALES.some(
@@ -32,7 +72,7 @@ export function proxy(request: NextRequest) {
       }
     }
 
-    return;
+    return refreshSession(request);
   }
 
   const preferred = request.cookies.get("NEXT_LOCALE")?.value;
