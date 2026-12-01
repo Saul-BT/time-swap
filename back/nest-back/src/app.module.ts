@@ -25,6 +25,8 @@ import { ConversationModule } from './conversation/conversation.module';
 import { AgreementModule } from './agreement/agreement.module';
 import { MeModule } from './me/me.module';
 import { LedgerModule } from './ledger/ledger.module';
+import { ContactRequestModule } from './contact-request/contact-request.module';
+import { NoticesModule } from './notices/notices.module';
 
 const envFile = `.env.${process.env.NODE_ENV || 'development'}`; // Recuperar el nombre del .env
 dotenv.config({ path: envFile }); // Configurar la variable global para el .env
@@ -100,6 +102,8 @@ dotenv.config({ path: envFile }); // Configurar la variable global para el .env
         AgreementModule,
         MeModule,
         LedgerModule,
+        ContactRequestModule,
+        NoticesModule,
         NodemailerModule,
         //I18nValidatorModule,
         MailModule,

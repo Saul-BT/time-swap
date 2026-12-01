@@ -1,6 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module';
+import { ContactRequestModule } from '../contact-request/contact-request.module';
 import { Listing } from '../listing/entities/listing.entity';
 import { ContactPermissionService } from './contact-permission.service';
 import { ConversationController } from './conversation.controller';
@@ -12,6 +13,7 @@ import { Message } from './entities/message.entity';
     imports: [
         TypeOrmModule.forFeature([Conversation, Message, Listing]),
         forwardRef(() => AuthModule),
+        ContactRequestModule,
     ],
     controllers: [ConversationController],
     providers: [ConversationService, ContactPermissionService],
