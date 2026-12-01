@@ -22,6 +22,9 @@ import { Exchange } from './entities/exchange.entity';
 import { Obligation } from './entities/obligation.entity';
 import { AgreementStatus } from './enums/agreement-status.enum';
 import { ExchangeMode } from './enums/exchange-mode.enum';
+import type { MemberNoticeType } from '../notices/member-notice';
+import { MemberNotices } from '../notices/member-notices.service';
+import { displayName } from '../user/member-identity';
 
 // Estados en los que un acuerdo cuenta como "abierto" en su conversación
 const OPEN_STATUSES = [AgreementStatus.PROPOSED, AgreementStatus.ACCEPTED, AgreementStatus.ACTIVE];
@@ -31,7 +34,10 @@ const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class AgreementService {
-    constructor(private readonly dataSource: DataSource) {}
+    constructor(
+        private readonly dataSource: DataSource,
+        private readonly notices: MemberNotices,
+    ) {}
 
     // 1. Proponer un acuerdo (versión 1)
     async propose(dto: ProposeAgreementDto, user: UserActiveInterface): Promise<AgreementOutputDto> {
@@ -74,8 +80,9 @@ export class AgreementService {
                 await this.saveVersion(manager, agreement.id, 1, dto, user.id);
                 return agreement.id;
             });
-            // TODO: publicar el evento AgreementProposed (cuando se decida la librería de eventos)
-            return await this.getOutput(agreementId);
+            const output = await this.getOutput(agreementId);
+            await this.notifyOther(agreementId, user.id, 'proposal.created');
+            return output;
         } catch (error) {
             // Dos propuestas a la vez: la base de datos rechaza la segunda
             if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
@@ -98,7 +105,9 @@ export class AgreementService {
             await this.saveVersion(manager, agreement.id, next, terms, user.id);
             await manager.update(Agreement, { id: agreement.id }, { currentVersion: next });
         });
-        return this.getOutput(id);
+        const output = await this.getOutput(id);
+        await this.notifyOther(id, user.id, 'proposal.created');
+        return output;
     }
 
     // 3. Aceptar una versión concreta
@@ -136,7 +145,9 @@ export class AgreementService {
                 await this.activate(manager, agreement);
             }
         });
-        return this.getOutput(id);
+        const output = await this.getOutput(id);
+        await this.notifyOther(id, user.id, 'proposal.responded');
+        return output;
     }
 
     // 4. Abandonar antes de que se active. No se mueve ningún crédito.
@@ -148,7 +159,9 @@ export class AgreementService {
             }
             await manager.update(Agreement, { id }, { status: AgreementStatus.CANCELLED });
         });
-        return this.getOutput(id);
+        const output = await this.getOutput(id);
+        await this.notifyOther(id, user.id, 'proposal.responded');
+        return output;
     }
 
     // 5. Ver un acuerdo (solo participantes)
@@ -176,6 +189,28 @@ export class AgreementService {
     }
 
     // ---------- Ayudantes privados ----------
+
+    // Avisa a la otra parte (ADR 0017). Va después de la transacción: el aviso nunca adelanta al dato.
+    private async notifyOther(id: number, actorId: number, type: MemberNoticeType): Promise<void> {
+        const agreement = await this.dataSource.manager.findOne(Agreement, {
+            where: { id },
+            relations: { provider: true, receiver: true, listing: true },
+        });
+        if (!agreement?.provider || !agreement.receiver) return;
+        const [other, actor] =
+            agreement.provider.id === actorId
+                ? [agreement.receiver, agreement.provider]
+                : [agreement.provider, agreement.receiver];
+        this.notices.publish([
+            {
+                memberId: other.id,
+                type,
+                resourceId: id,
+                counterpart: displayName(actor),
+                listing: agreement.listing?.title,
+            },
+        ]);
+    }
 
     private isParticipant(agreement: Agreement, userId: number): boolean {
         return agreement.provider.id === userId || agreement.receiver.id === userId;

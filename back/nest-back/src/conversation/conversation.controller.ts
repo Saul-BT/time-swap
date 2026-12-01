@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, Post } from '@nestjs/common';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { ActiveUser } from '../common/decorators/active-user.decorator';
 import { Role } from '../common/enums/role.enum';
@@ -38,6 +38,14 @@ export class ConversationController {
         @ActiveUser() user: UserActiveInterface,
     ): Promise<MessageOutputDto[]> {
         return this.conversationService.getMessages(id, user);
+    }
+
+    // Marcar como leído todo lo recibido hasta ahora
+    @Post(':id/read')
+    @HttpCode(204)
+    @Auth(Role.USER, Role.ADMIN)
+    markRead(@Param('id', ParseIntPipe) id: number, @ActiveUser() user: UserActiveInterface): Promise<void> {
+        return this.conversationService.markRead(id, user);
     }
 
     // Enviar un mensaje
