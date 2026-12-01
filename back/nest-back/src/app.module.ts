@@ -23,6 +23,7 @@ import { validateEnv } from './common/validator/env.validator';
 //import { AuditLogService } from 'src/common/services/logging.service';
 import { ConversationModule } from './conversation/conversation.module';
 import { AgreementModule } from './agreement/agreement.module';
+import { MeModule } from './me/me.module';
 
 const envFile = `.env.${process.env.NODE_ENV || 'development'}`; // Recuperar el nombre del .env
 dotenv.config({ path: envFile }); // Configurar la variable global para el .env
@@ -96,6 +97,7 @@ dotenv.config({ path: envFile }); // Configurar la variable global para el .env
         ListingModule,
         ConversationModule,
         AgreementModule,
+        MeModule,
         NodemailerModule,
         //I18nValidatorModule,
         MailModule,

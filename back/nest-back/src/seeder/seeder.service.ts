@@ -196,6 +196,7 @@ export class SeederService {
             user.nickname = accountName;
             user.role = role;
             user.password = pass;
+            user.verified = true;
 
             await this.userRepository.save(user);
             this.logger.debug(`SQL: User ${accountName} created`);
