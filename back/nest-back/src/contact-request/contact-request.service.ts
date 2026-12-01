@@ -243,7 +243,7 @@ export class ContactRequestService {
         if (pair) {
             query.andWhere('"senderId" IN (:...pair) AND "recipientId" IN (:...pair)', { pair });
         }
-        const result = await query.returning(['id', 'senderId', 'recipientId', 'listingId']).execute();
+        const result = await query.returning('id, "senderId", "recipientId", "listingId"').execute();
         return (result.raw as ExpiredRow[]) ?? [];
     }
 

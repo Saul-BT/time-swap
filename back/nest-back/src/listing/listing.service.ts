@@ -335,7 +335,7 @@ export class ListingService {
             .set({ status: ListingStatus.EXPIRED })
             .where('status IN (:...open)', { open: [ListingStatus.ACTIVE, ListingStatus.PAUSED] })
             .andWhere('"expiresAt" <= :now', { now })
-            .returning(['id', 'authorId', 'title'])
+            .returning('id, "authorId", title')
             .execute();
         const rows = (result.raw as { id: number; authorId: number; title: string }[]) ?? [];
         this.notices.publish(
