@@ -2,6 +2,7 @@
 
 import { PreferencesInput, type RegisterInput, type RegisterResult } from "@/data/types";
 import { cookies } from "next/headers";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/session/tokens";
 
 /**
  * Returns a result instead of redirecting: the wizard keeps the typed values
@@ -80,13 +81,14 @@ export async function register(
     const cookieStore = await cookies();
 
     cookieStore.set(
-      'accessToken',
+      SESSION_COOKIE.access,
       data.backend_tokens.access_token,
-      {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-      },
+      sessionCookieOptions,
+    );
+    cookieStore.set(
+      SESSION_COOKIE.refresh,
+      data.backend_tokens.refresh_token,
+      sessionCookieOptions,
     );
     return { ok: true };
   }

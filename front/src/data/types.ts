@@ -132,7 +132,8 @@ export type PendingItem =
   | (PendingBase & {
       kind: "proposal";
       version: number;
-      slot: Slot;
+      /** Absent while the proposal has no date yet. */
+      slot?: Slot;
       mode: ListingMode;
       hours: number;
       change?: ProposalChange;
@@ -193,6 +194,8 @@ export type FirstStepId = keyof Dictionary["loggedHome"]["firstTime"]["steps"];
 
 export type SyncStatus = keyof Dictionary["loggedHome"]["sync"];
 
+export type LiveUpdateKind = keyof Dictionary["loggedHome"]["notices"]["live"];
+
 /** Everything the member home shows, in the shape the API is expected to return. */
 export type MemberHome = {
   member: {
@@ -212,5 +215,5 @@ export type MemberHome = {
   firstSteps?: { done: readonly FirstStepId[] };
   sync: { status: SyncStatus; lastSyncedAt: string };
   /** A change pushed by the counterpart while the page was open. */
-  liveUpdate?: { counterpart: string; listing: string };
+  liveUpdate?: { kind: LiveUpdateKind; counterpart: string; listing: string };
 };

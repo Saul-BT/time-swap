@@ -25,8 +25,9 @@ When a real source of listings arrives, replace the sample modules with the
 fetching layer and keep the types: the components consume the types, not the
 constants.
 
-`logged-home.ts` is the member home's sample source. `getSampleMemberHome(now,
-state)` builds a `MemberHome` relative to the request time, so "today" and the
-week strip always line up with the real date; `state` comes from `?state=` on
-`/inicio` and switches between the data states (first time, up to date,
-unverified, live, offline). The fetch that replaces it must return `MemberHome`.
+`member-home.ts` reads the member home from `GET /me/home` with the session
+cookie, inside a `'use cache: private'` scope (ADR 0016), so neither the token
+nor the data reach a server cache. The live channel (ADR 0017) only marks the
+page as live or offline through a short-lived cookie and asks for a refresh;
+the data always comes from the API. `logged-home.ts` keeps the ordering rules
+the screen applies on top.

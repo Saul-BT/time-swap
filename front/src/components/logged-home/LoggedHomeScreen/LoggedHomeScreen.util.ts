@@ -15,6 +15,7 @@ import type {
   MemberHome,
   PendingItem,
   PendingKind,
+  Slot,
   WaitingItem,
 } from "@/data/types";
 import type { Locale } from "@/i18n/config";
@@ -112,10 +113,10 @@ function describe(
       };
     case "proposal": {
       const copy = kinds.proposal;
-      const slotText = (slot: typeof item.slot) =>
+      const slotText = (slot: Slot) =>
         `${capitalize(formatShortDate(context.locale, slot.day))}${SEPARATOR}${slot.time}`;
       const detail = interpolate(copy.detail, {
-        when: slotText(item.slot),
+        when: item.slot ? slotText(item.slot) : copy.noDate,
         mode: context.modes[item.mode].toLocaleLowerCase(context.locale),
         hours: hours(context, item.hours),
       });
@@ -139,7 +140,7 @@ function describe(
               title: interpolate(copy.superseded.title, { name }),
               body: interpolate(copy.superseded.body, {
                 now: slotText(item.supersededBy.slot),
-                before: item.slot.time,
+                before: item.slot?.time ?? copy.noDate,
               }),
             }
           : undefined,

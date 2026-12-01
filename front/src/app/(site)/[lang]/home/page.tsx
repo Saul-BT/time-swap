@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import MemberShell from "@/components/layout/MemberShell";
 import LoggedHomeScreen from "@/components/logged-home/LoggedHomeScreen";
-import LoggedHomeSkeleton from "@/components/logged-home/LoggedHomeSkeleton";
-import { getSampleMemberHome, isLoggedHomeState } from "@/data/logged-home";
+import MemberHomeLive from "@/components/logged-home/MemberHomeLive";
+import { getMemberHome } from "@/data/member-home";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { localizePath, routeAlternates } from "@/i18n/routes";
 
@@ -21,23 +21,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// FIXME(auth): UI only. No session is read: the member comes from sample data
-// and `?state=` switches between its data states (see `LOGGED_HOME_STATES`).
-// Read the session and fetch the member home instead once the API exists.
-export default async function LoggedHomePage({
-  searchParams,
-}: PageProps<"/[lang]/home">) {
-  const { state } = await searchParams;
+export default async function LoggedHomePage() {
   const locale = await getLocale();
-  const scenario = isLoggedHomeState(state) ? state : "default";
+  const result = await getMemberHome();
 
-  if (scenario === "sessionExpired") {
+  if (result.kind === "signedOut") {
+    redirect(localizePath(locale, "signIn"));
+  }
+  if (result.kind === "sessionExpired") {
     redirect(`${localizePath(locale, "signIn")}?error=sessionExpired`);
   }
 
   await connection();
   const now = new Date();
-  const home = getSampleMemberHome(now, scenario);
+  const { home } = result;
 
   return (
     <MemberShell
@@ -45,11 +42,13 @@ export default async function LoggedHomePage({
       unreadMessages={home.unreadMessages}
       initials={home.member.initials}
     >
-      {scenario === "loading" ? (
-        <LoggedHomeSkeleton />
-      ) : (
-        <LoggedHomeScreen home={home} now={now} />
-      )}
+      <LoggedHomeScreen home={home} now={now} />
+      {process.env.REALTIME_URL ? (
+        <MemberHomeLive
+          url={process.env.REALTIME_URL}
+          lastSyncedAt={home.sync.lastSyncedAt}
+        />
+      ) : null}
     </MemberShell>
   );
 }
