@@ -42,7 +42,7 @@ export class ContactRequestService {
             where: { id: dto.listingId },
             relations: { author: true },
         });
-        if (!listing || !acceptsContact(listing)) throw new NotFoundException('Listing not available');
+        if (!listing || !acceptsContact(listing, now)) throw new NotFoundException('Listing not available');
         const recipientId = listing.author.id;
         if (recipientId === senderId) throw new BadRequestException('You cannot contact your own listing');
 

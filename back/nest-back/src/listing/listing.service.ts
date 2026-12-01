@@ -4,7 +4,7 @@ import { CreateListingDTO } from "../listing/dto/create-listing.dto";
 import { SearchListingDTO } from "../listing/dto/search-listing.dto";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Listing } from "../listing/entities/listing.entity";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { ErrorManager } from "src/common/error-handling/error.manager";
 import { Role } from "src/common/enums/role.enum";
 import { UserService } from "src/user/user.service";
@@ -13,6 +13,11 @@ import { CategoryService } from "src/category/category.service";
 import { ListingOutputDto } from "./dto-outputs/listing.output.dto";
 import { ListingStatus } from "./enums/listing-status.enum";
 import { PaginatedResponse } from "src/common/dtos/paginated-output.dto";
+import { listingTtlMs } from "src/common/config/domain-config";
+import { MemberNotices } from "src/notices/member-notices.service";
+import { MyListingsOutputDto } from "./dto-outputs/my-listings.output.dto";
+import { effectiveListingStatus } from "./listing-availability";
+import { OWN_LISTING_STATUSES, summariseOwnListings } from "./own-listings-summary";
 
 
 @Injectable()
@@ -26,6 +31,7 @@ export class ListingService {
         private readonly categoryService: CategoryService,
         @Inject(UserService)
         private readonly userService: UserService,
+        private readonly notices: MemberNotices,
     ) {}
 
     mapListingOutput (listing: Listing): ListingOutputDto {
@@ -41,8 +47,9 @@ export class ListingService {
             authorName: listing.author.name ?? '',
             categoryId: listing.category.id,
             categoryName: listing.category.name,
-            status: listing.status,
-            createdAt: listing.createdAt
+            status: effectiveListingStatus(listing),
+            createdAt: listing.createdAt,
+            expiresAt: listing.expiresAt,
         }
     }
 
@@ -72,6 +79,9 @@ export class ListingService {
             startTime: undefined,
             categoryId: undefined
         });
+
+        listing.status = ListingStatus.ACTIVE;
+        listing.expiresAt = new Date(Date.now() + listingTtlMs());
 
         //todo if location is absent from any type other than remote, reject
 
@@ -171,9 +181,9 @@ export class ListingService {
             );
         }
 
-        if (searchDto.status) {
-            //todo search by status
-        }
+        // Discovery only shows what still takes contact requests (ADR 0019)
+        query.andWhere('listing.status = :active', { active: ListingStatus.ACTIVE });
+        query.andWhere('(listing.expiresAt IS NULL OR listing.expiresAt > :now)', { now: new Date() });
 
         if (searchDto.duration) {
             query.andWhere(
@@ -267,14 +277,90 @@ export class ListingService {
             throw new ErrorManager('FORBIDDEN', 'Not allowed to modify listing');
         }
 
-        if (listing.status !== ListingStatus.ACTIVE) {
-            throw new ErrorManager('FORBIDDEN', 'Listing is not active');
+        // Withdrawing works from any open state and leaves formalised agreements alone
+        if (![ListingStatus.ACTIVE, ListingStatus.PAUSED, ListingStatus.EXPIRED].includes(listing.status)) {
+            throw new ErrorManager('FORBIDDEN', 'Listing cannot be withdrawn');
         }
 
         listing.status = ListingStatus.WITHDRAWN;
         listing.cancelledTime = new Date();
 
         return this.listingRepository.save(listing);
+    }
+
+    async mine(user: UserActiveInterface, now = new Date()): Promise<MyListingsOutputDto> {
+        const listings = await this.listingRepository.find({
+            where: { author: { id: user.id }, status: In(OWN_LISTING_STATUSES) },
+            relations: { category: true, author: true },
+            order: { createdAt: 'DESC' },
+        });
+        return {
+            listings: listings.map((listing) => this.mapListingOutput(listing)),
+            summary: summariseOwnListings(listings, now),
+        };
+    }
+
+    pause(user: UserActiveInterface, id: number, now = new Date()): Promise<ListingOutputDto> {
+        return this.transition(user, id, now, (status) => {
+            if (status !== ListingStatus.ACTIVE) throw new ErrorManager('CONFLICT', 'Only an active listing can be paused');
+            return {};
+        }, ListingStatus.PAUSED);
+    }
+
+    resume(user: UserActiveInterface, id: number, now = new Date()): Promise<ListingOutputDto> {
+        return this.transition(user, id, now, (status) => {
+            if (status === ListingStatus.EXPIRED) throw new ErrorManager('CONFLICT', 'Listing expired: renew it instead');
+            if (status !== ListingStatus.PAUSED) throw new ErrorManager('CONFLICT', 'Only a paused listing can be resumed');
+            return {};
+        }, ListingStatus.ACTIVE);
+    }
+
+    renew(user: UserActiveInterface, id: number, now = new Date()): Promise<ListingOutputDto> {
+        return this.transition(user, id, now, (status) => {
+            if (status !== ListingStatus.ACTIVE && status !== ListingStatus.EXPIRED) {
+                throw new ErrorManager('CONFLICT', 'Only an active or expired listing can be renewed');
+            }
+            return { expiresAt: new Date(now.getTime() + listingTtlMs()) };
+        }, ListingStatus.ACTIVE);
+    }
+
+    /**
+     * Writes `expired` on active and paused listings past `expiresAt` and tells
+     * each author. Idempotent: a second run finds nothing to update.
+     */
+    async expireDue(now = new Date()): Promise<number> {
+        const result = await this.listingRepository
+            .createQueryBuilder()
+            .update(Listing)
+            .set({ status: ListingStatus.EXPIRED })
+            .where('status IN (:...open)', { open: [ListingStatus.ACTIVE, ListingStatus.PAUSED] })
+            .andWhere('"expiresAt" <= :now', { now })
+            .returning(['id', 'authorId', 'title'])
+            .execute();
+        const rows = (result.raw as { id: number; authorId: number; title: string }[]) ?? [];
+        this.notices.publish(
+            rows.map((row) => ({ memberId: row.authorId, type: 'listing.expired', resourceId: row.id, listing: row.title })),
+        );
+        return rows.length;
+    }
+
+    private async transition(
+        user: UserActiveInterface,
+        id: number,
+        now: Date,
+        check: (status: ListingStatus) => Partial<Listing>,
+        next: ListingStatus,
+    ): Promise<ListingOutputDto> {
+        const listing = await this.listingRepository.findOne({
+            where: { id },
+            relations: { category: true, author: true },
+        });
+        if (!listing || listing.author.id !== user.id) {
+            throw new ErrorManager('NOT_FOUND', 'Listing not found');
+        }
+        const changes = check(effectiveListingStatus(listing, now));
+        Object.assign(listing, changes, { status: next });
+        return this.mapListingOutput(await this.listingRepository.save(listing));
     }
 
     async remove(user:UserActiveInterface, id: number) {

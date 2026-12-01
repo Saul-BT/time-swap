@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 import { User } from 'src/user/entities/user.entity';
 import { ListingKind } from '../enums/listing-kind.enum';
 import { ListingMode } from '../enums/listing-mode.enum';
@@ -57,6 +57,11 @@ export class Listing {
         default: ListingStatus.ACTIVE,
     })
     status!: ListingStatus;
+
+    /** Set on publish and on every renewal (ADR 0019). Null only on rows older than the column. */
+    @Index()
+    @Column({ type: 'timestamptz', nullable: true })
+    expiresAt!: Date | null;
 
     @Column({
         nullable: true,
