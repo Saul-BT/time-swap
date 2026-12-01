@@ -81,6 +81,8 @@ export class Listing {
     @UpdateDateColumn()
     updatedAt!: Date;
 
-    @ManyToOne(() => User, (user) => user.listings)
+    @ManyToOne(() => User, (user) => user.listingsBy)
     author!: User;
+
+
 }

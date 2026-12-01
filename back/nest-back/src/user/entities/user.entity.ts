@@ -103,15 +103,15 @@ export class User {
     @ManyToMany(() => Category, (category) => category.students, { cascade: ['insert', 'update'] })
     interests!: Category[];
 
-    @OneToMany(() => Listing, (listing) => listing.author, {
-        cascade: ['insert', 'update']
-    })
-    listings!: Listing[];
-
     @ManyToMany(() => CategoryRequest, requests => requests.voters, {
         cascade: ['insert', 'update', 'remove']
     })
     requests!: CategoryRequest[];
+
+    @OneToMany(() => Listing, (listing) => listing.author, {
+        cascade: ['insert', 'update']
+    })
+    listingsBy!: Listing[];
 }
 
 export { Role };

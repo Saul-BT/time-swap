@@ -28,6 +28,8 @@ import { LedgerModule } from './ledger/ledger.module';
 import { ContactRequestModule } from './contact-request/contact-request.module';
 import { NoticesModule } from './notices/notices.module';
 import { ExpiryModule } from './expiry/expiry.module';
+import { ReviewModule } from './review/review.module';
+import { DisputeModule } from './dispute/dispute.module';
 
 const envFile = `.env.${process.env.NODE_ENV || 'development'}`; // Recuperar el nombre del .env
 dotenv.config({ path: envFile }); // Configurar la variable global para el .env
@@ -106,6 +108,8 @@ dotenv.config({ path: envFile }); // Configurar la variable global para el .env
         ContactRequestModule,
         NoticesModule,
         ExpiryModule,
+        ReviewModule,
+        DisputeModule,
         NodemailerModule,
         //I18nValidatorModule,
         MailModule,

@@ -18,6 +18,7 @@ import { MemberNotices } from "src/notices/member-notices.service";
 import { MyListingsOutputDto } from "./dto-outputs/my-listings.output.dto";
 import { effectiveListingStatus } from "./listing-availability";
 import { OWN_LISTING_STATUSES, summariseOwnListings } from "./own-listings-summary";
+import { mapListingOutput } from "./utils";
 
 
 @Injectable()
@@ -33,25 +34,6 @@ export class ListingService {
         private readonly userService: UserService,
         private readonly notices: MemberNotices,
     ) {}
-
-    mapListingOutput (listing: Listing): ListingOutputDto {
-        return {
-            id: listing.id,
-            title: listing.title,
-            summary: listing.description,
-            kind: listing.kind,
-            mode: listing.mode,
-            byline: `${listing.author.name} · ${listing.location ?? listing.category.name}`,
-            hours: listing.duration,
-            authorId: listing.author.id,
-            authorName: listing.author.name ?? '',
-            categoryId: listing.category.id,
-            categoryName: listing.category.name,
-            status: effectiveListingStatus(listing),
-            createdAt: listing.createdAt,
-            expiresAt: listing.expiresAt,
-        }
-    }
 
     async create(user: UserActiveInterface, createDto: CreateListingDTO) {
         const listing = this.listingRepository.create();
@@ -85,7 +67,7 @@ export class ListingService {
 
         //todo if location is absent from any type other than remote, reject
 
-        return this.mapListingOutput(await this.listingRepository.save(listing));
+        return mapListingOutput(await this.listingRepository.save(listing));
     }
         
     async update(user: UserActiveInterface, id: number, updateDto: UpdateListingDTO) {
@@ -96,7 +78,7 @@ export class ListingService {
 
         const listing = await this.listingRepository.findOne({
             where: { id },
-            relations: { category: true, author: true } //todo get revisions as well
+            relations: { category: true, author: true }
         })
 
         if (!listing) {
@@ -108,7 +90,7 @@ export class ListingService {
         }
 
         if (user.role !== Role.SUPER_ADMIN && user.id !== listing.author.id) {
-            throw new ErrorManager('FORBIDDEN', 'Not allowed to delete listing');
+            throw new ErrorManager('FORBIDDEN', 'Not allowed to modify listing');
         }
 
         //entity relation needs separate logic
@@ -134,20 +116,20 @@ export class ListingService {
             categoryId: undefined
         });
 
-        return this.mapListingOutput(await this.listingRepository.save(listing));
+        return mapListingOutput(await this.listingRepository.save(listing));
     }
 
     async getById(id: number): Promise<ListingOutputDto> {
         const listing = await this.listingRepository.findOne({
             where: { id },
-            relations: { category:true, author: true } //todo get revisions as well
+            relations: { category:true, author: true }
         })
 
         if (!listing) {
             throw new ErrorManager('NOT_FOUND', 'Listing not found');
         }
 
-        return this.mapListingOutput(listing);
+        return mapListingOutput(listing);
     }
 
     async search(searchDto: SearchListingDTO): Promise<PaginatedResponse<ListingOutputDto>> {
@@ -231,7 +213,7 @@ export class ListingService {
         const result = await query.getManyAndCount();
 
         return {
-            list: result[0].map(listing => { return this.mapListingOutput(listing)}),
+            list: result[0].map(listing => { return mapListingOutput(listing)}),
             page: searchDto.page,
             pageSize: searchDto.pageSize,
             total: result[1],
@@ -295,7 +277,7 @@ export class ListingService {
             order: { createdAt: 'DESC' },
         });
         return {
-            listings: listings.map((listing) => this.mapListingOutput(listing)),
+            listings: listings.map((listing) => mapListingOutput(listing)),
             summary: summariseOwnListings(listings, now),
         };
     }
@@ -360,7 +342,7 @@ export class ListingService {
         }
         const changes = check(effectiveListingStatus(listing, now));
         Object.assign(listing, changes, { status: next });
-        return this.mapListingOutput(await this.listingRepository.save(listing));
+        return mapListingOutput(await this.listingRepository.save(listing));
     }
 
     async remove(user:UserActiveInterface, id: number) {
