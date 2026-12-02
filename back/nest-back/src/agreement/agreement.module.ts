@@ -8,19 +8,21 @@ import { AgreementVersion } from './entities/agreement-version.entity';
 import { Agreement } from './entities/agreement.entity';
 import { Exchange } from './entities/exchange.entity';
 import { Obligation } from './entities/obligation.entity';
+import { AgreementAction } from './entities/agreement-action.entity';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([
-            Agreement,
-            AgreementVersion,
-            AgreementAcceptance,
-            Exchange,
-            Obligation,
-        ]),
-        forwardRef(() => AuthModule),
-    ],
-    controllers: [AgreementController],
-    providers: [AgreementService],
+  imports: [
+    TypeOrmModule.forFeature([
+      Agreement,
+      AgreementVersion,
+      AgreementAcceptance,
+      Exchange,
+      Obligation,
+      AgreementAction,
+    ]),
+    forwardRef(() => AuthModule),
+  ],
+  controllers: [AgreementController],
+  providers: [AgreementService],
 })
 export class AgreementModule {}
