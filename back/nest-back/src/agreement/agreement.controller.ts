@@ -13,7 +13,7 @@ import { ProposeAgreementDto } from './dto/propose-agreement.dto';
 export class AgreementController {
     constructor(private readonly agreementService: AgreementService) {}
 
-    // Proponer un acuerdo en una conversación (versión 1)
+    // Propose an agreement in a conversation (version 1)
     @Post()
     @Auth(Role.USER, Role.ADMIN)
     propose(
@@ -23,7 +23,7 @@ export class AgreementController {
         return this.agreementService.propose(dto, user);
     }
 
-    // El acuerdo abierto de una conversación
+    // The open agreement of a conversation
     @Get('conversation/:conversationId')
     @Auth(Role.USER, Role.ADMIN)
     findByConversation(
@@ -33,7 +33,7 @@ export class AgreementController {
         return this.agreementService.findByConversation(conversationId, user);
     }
 
-    // Ver un acuerdo con todas sus versiones
+    // View an agreement with all its versions
     @Get(':id')
     @Auth(Role.USER, Role.ADMIN)
     findOne(
@@ -43,7 +43,7 @@ export class AgreementController {
         return this.agreementService.findOne(id, user);
     }
 
-    // Contrapropuesta: crea una versión nueva
+    // Counter offer: creates a new version
     @Post(':id/counter')
     @Auth(Role.USER, Role.ADMIN)
     counter(
@@ -54,7 +54,7 @@ export class AgreementController {
         return this.agreementService.counter(id, dto, user);
     }
 
-    // Aceptar una versión concreta
+    // Accept a specific version
     @Post(':id/accept')
     @Auth(Role.USER, Role.ADMIN)
     accept(
@@ -65,7 +65,7 @@ export class AgreementController {
         return this.agreementService.accept(id, dto, user);
     }
 
-    // Abandonar antes de que se active
+    // Withdraw before it is activated
     @Post(':id/cancel')
     @Auth(Role.USER, Role.ADMIN)
     cancel(

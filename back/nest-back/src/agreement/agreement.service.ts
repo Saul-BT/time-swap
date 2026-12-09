@@ -23,17 +23,17 @@ import { Obligation } from './entities/obligation.entity';
 import { AgreementStatus } from './enums/agreement-status.enum';
 import { ExchangeMode } from './enums/exchange-mode.enum';
 
-// Estados en los que un acuerdo cuenta como "abierto" en su conversación
+// Statuses in which an agreement counts as "open" in its conversation
 const OPEN_STATUSES = [AgreementStatus.PROPOSED, AgreementStatus.ACCEPTED, AgreementStatus.ACTIVE];
 
-// Código de error de Postgres cuando se rompe una restricción única
+// Postgres error code for a unique constraint violation
 const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class AgreementService {
     constructor(private readonly dataSource: DataSource) {}
 
-    // 1. Proponer un acuerdo (versión 1)
+    // Propose an agreement (version 1)
     async propose(dto: ProposeAgreementDto, user: UserActiveInterface): Promise<AgreementOutputDto> {
         const conversation = await this.dataSource.manager.findOne(Conversation, {
             where: [
@@ -42,10 +42,10 @@ export class AgreementService {
             ],
             relations: { listing: true, requester: true, owner: true },
         });
-        // Si no participas, es como si no existiera
+        // Not a participant: it is as if it did not exist
         if (!conversation) throw new NotFoundException('Conversation not found');
 
-        // Quien presta es quien marca el anuncio: en una oferta, el autor; en una petición, quien contacta
+        // The provider is whoever the listing says: the author of an offer, the contacting user of a request
         const isOffer = conversation.listing.kind === ListingKind.OFFER;
         const provider = isOffer ? conversation.owner : conversation.requester;
         const receiver = isOffer ? conversation.requester : conversation.owner;
@@ -74,10 +74,10 @@ export class AgreementService {
                 await this.saveVersion(manager, agreement.id, 1, dto, user.id);
                 return agreement.id;
             });
-            // TODO: publicar el evento AgreementProposed (cuando se decida la librería de eventos)
+            // TODO: publish AgreementProposed once the event library is chosen
             return await this.getOutput(agreementId);
         } catch (error) {
-            // Dos propuestas a la vez: la base de datos rechaza la segunda
+            // Two proposals at once: the database rejects the second one
             if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
                 throw new ConflictException('This conversation already has an open agreement');
             }
@@ -85,7 +85,7 @@ export class AgreementService {
         }
     }
 
-    // 2. Contrapropuesta: crea una versión nueva y las aceptaciones anteriores dejan de valer
+    // Counter offer: creates a new version; acceptances of older versions stop counting
     async counter(id: number, terms: AgreementTermsDto, user: UserActiveInterface): Promise<AgreementOutputDto> {
         await this.dataSource.transaction(async (manager) => {
             const agreement = await this.lockAndLoad(manager, id, user.id);
@@ -101,7 +101,7 @@ export class AgreementService {
         return this.getOutput(id);
     }
 
-    // 3. Aceptar una versión concreta
+    // Accept a specific version
     async accept(id: number, dto: AcceptAgreementDto, user: UserActiveInterface): Promise<AgreementOutputDto> {
         await this.dataSource.transaction(async (manager) => {
             const agreement = await this.lockAndLoad(manager, id, user.id);
@@ -109,7 +109,7 @@ export class AgreementService {
             if (agreement.status !== AgreementStatus.PROPOSED) {
                 throw new ConflictException('Agreement is not waiting for acceptance');
             }
-            // Si mientras tanto salió otra versión, esta aceptación ya no sirve
+            // If another version came out in the meantime, this acceptance no longer counts
             if (dto.version !== agreement.currentVersion) {
                 throw new ConflictException('Version is outdated');
             }
@@ -126,12 +126,12 @@ export class AgreementService {
                     user: { id: user.id },
                 }),
             );
-            // TODO: publicar el evento AgreementVersionAccepted
+            // TODO: publish AgreementVersionAccepted
 
             const accepted = await manager.count(AgreementAcceptance, {
                 where: { agreement: { id }, version: dto.version },
             });
-            // Solo hay dos participantes: con dos aceptaciones distintas de la misma versión, se activa
+            // Only two participants: two acceptances of the same version activate it
             if (accepted >= 2) {
                 await this.activate(manager, agreement);
             }
@@ -139,7 +139,7 @@ export class AgreementService {
         return this.getOutput(id);
     }
 
-    // 4. Abandonar antes de que se active. No se mueve ningún crédito.
+    // Withdraw before it is activated. No credit moves.
     async cancel(id: number, user: UserActiveInterface): Promise<AgreementOutputDto> {
         await this.dataSource.transaction(async (manager) => {
             const agreement = await this.lockAndLoad(manager, id, user.id);
@@ -151,7 +151,7 @@ export class AgreementService {
         return this.getOutput(id);
     }
 
-    // 5. Ver un acuerdo (solo participantes)
+    // View an agreement (participants only)
     async findOne(id: number, user: UserActiveInterface): Promise<AgreementOutputDto> {
         const agreement = await this.dataSource.manager.findOne(Agreement, {
             where: { id },
@@ -163,7 +163,7 @@ export class AgreementService {
         return this.getOutput(id);
     }
 
-    // 6. El acuerdo abierto de una conversación (solo participantes)
+    // The open agreement of a conversation (participants only)
     async findByConversation(conversationId: number, user: UserActiveInterface): Promise<AgreementOutputDto> {
         const agreement = await this.dataSource.manager.findOne(Agreement, {
             where: { conversation: { id: conversationId }, status: In(OPEN_STATUSES) },
@@ -175,14 +175,12 @@ export class AgreementService {
         return this.getOutput(agreement.id);
     }
 
-    // ---------- Ayudantes privados ----------
-
     private isParticipant(agreement: Agreement, userId: number): boolean {
         return agreement.provider.id === userId || agreement.receiver.id === userId;
     }
 
-    // Carga el acuerdo, comprueba que participas y lo BLOQUEA hasta acabar la transacción.
-    // Así dos peticiones a la vez no se pisan.
+    // Loads the agreement, checks the user is a participant and LOCKS the row until the
+    // transaction ends, so two requests at once cannot overwrite each other
     private async lockAndLoad(manager: EntityManager, id: number, userId: number): Promise<Agreement> {
         const agreement = await manager.findOne(Agreement, {
             where: { id },
@@ -192,7 +190,7 @@ export class AgreementService {
             throw new NotFoundException('Agreement not found');
         }
 
-        // Bloqueo, y releemos estado y versión por si cambiaron mientras esperábamos
+        // Lock, then read status and version again in case they changed while waiting
         const fresh = await manager.findOne(Agreement, {
             where: { id },
             lock: { mode: 'pessimistic_write' },
@@ -203,7 +201,7 @@ export class AgreementService {
         return agreement;
     }
 
-    // Guarda una versión nueva y registra la aceptación automática de quien la propone
+    // Saves a new version and records the automatic acceptance of whoever proposes it
     private async saveVersion(
         manager: EntityManager,
         agreementId: number,
@@ -242,7 +240,7 @@ export class AgreementService {
         );
     }
 
-    // Activa el acuerdo y crea el intercambio con sus prestaciones. Va dentro de la misma transacción.
+    // Activates the agreement and creates the exchange with its obligations, in the same transaction
     private async activate(manager: EntityManager, agreement: Agreement): Promise<void> {
         const version = await manager.findOne(AgreementVersion, {
             where: { agreement: { id: agreement.id }, version: agreement.currentVersion },
@@ -254,7 +252,7 @@ export class AgreementService {
         const exchange = await manager.save(
             manager.create(Exchange, { agreement: { id: agreement.id } }),
         );
-        // Una prestación si es por créditos, dos si es trueque
+        // One obligation for time credits, two for a swap
         for (const service of version.services) {
             await manager.save(
                 manager.create(Obligation, {
@@ -266,10 +264,10 @@ export class AgreementService {
                 }),
             );
         }
-        // TODO: publicar el evento AgreementActivated
+        // TODO: publish AgreementActivated
     }
 
-    // Comprueba que las condiciones tienen sentido para estas dos personas
+    // Checks the terms make sense for these two people
     private validateTerms(terms: AgreementTermsDto, providerId: number, receiverId: number): void {
         const participants = [providerId, receiverId];
 
@@ -303,11 +301,11 @@ export class AgreementService {
             }
         }
 
-        // TODO (ANU-03): cuando el anuncio indique qué compensación admite,
-        // comprobar aquí que exchangeMode es uno de los permitidos.
+        // TODO (ANU-03): once the listing says which compensation it accepts,
+        // check here that exchangeMode is one of them.
     }
 
-    // Monta la respuesta completa: acuerdo, versiones y quién ha aceptado la vigente
+    // Builds the full response: agreement, versions and who accepted the current one
     private async getOutput(id: number): Promise<AgreementOutputDto> {
         const em = this.dataSource.manager;
         const agreement = await em.findOne(Agreement, {

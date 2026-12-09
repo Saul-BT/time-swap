@@ -24,9 +24,9 @@ export class AgreementOutputDto {
     receiverId!: number;
     status!: AgreementStatus;
     currentVersion!: number;
-    // Quién ha aceptado ya la versión vigente
+    // Who has already accepted the current version
     acceptedByUserIds!: number[];
-    // Todas las versiones, de la más antigua a la más reciente
+    // All versions, oldest first
     versions!: AgreementVersionOutputDto[];
     createdAt!: Date;
 }

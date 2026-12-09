@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/require-await */
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
@@ -14,10 +15,9 @@ import { AgreementModality } from '../enums/agreement-modality.enum';
 import { AgreementStatus } from '../enums/agreement-status.enum';
 import { ExchangeMode } from '../enums/exchange-mode.enum';
 
-// Personas de ejemplo
-const ana = { id: 1 } as any; // dueña del anuncio
-const beto = { id: 2 } as any; // quien contacta
-const carla = { id: 3 } as any; // una extraña
+const ana = { id: 1 } as any; // owner of the listing
+const beto = { id: 2 } as any; // the one who contacts
+const carla = { id: 3 } as any; // a stranger
 
 const conversationOffer = () => ({
     id: 100,
@@ -26,7 +26,7 @@ const conversationOffer = () => ({
     owner: { id: 1 },
 });
 
-// Un acuerdo con todas sus relaciones, tal como lo devolvería la base de datos
+// An agreement with its relations, as the database would return it
 const agreementFixture = (status: AgreementStatus, currentVersion = 1) => ({
     id: 5,
     status,
@@ -41,7 +41,7 @@ const agreementFixture = (status: AgreementStatus, currentVersion = 1) => ({
 const creditsService = {
     performerId: 1,
     recipientId: 2,
-    description: 'Clases de guitarra',
+    description: 'Guitar lessons',
     expectedMinutes: 60,
 };
 
@@ -53,7 +53,7 @@ const versionFixture = (services: unknown[] = [creditsService], exchangeMode = E
     locationOrChannel: null,
     startDateTime: null,
     expenses: [],
-    cancellationTerms: 'Avisar 24 horas antes',
+    cancellationTerms: 'Warn 24 hours before',
     proposedBy: { id: 2 },
     createdAt: new Date(),
 });
@@ -64,7 +64,7 @@ const creditsTerms = (): ProposeAgreementDto =>
         exchangeMode: ExchangeMode.TIME_CREDITS,
         services: [creditsService],
         modality: AgreementModality.REMOTE,
-        cancellationTerms: 'Avisar 24 horas antes',
+        cancellationTerms: 'Warn 24 hours before',
     }) as ProposeAgreementDto;
 
 describe('AgreementService', () => {
@@ -72,7 +72,7 @@ describe('AgreementService', () => {
     let manager: Record<string, jest.Mock>;
     let dataSource: { manager: Record<string, jest.Mock>; transaction: jest.Mock };
 
-    // Dice qué devuelve findOne para cada tabla. Si es una lista, devuelve un valor por llamada.
+    // Sets what findOne returns for each table. A list returns one value per call.
     function setFindOne(results: Map<unknown, unknown>) {
         manager.findOne.mockImplementation(async (entity: unknown) => {
             const value = results.get(entity);
@@ -81,7 +81,7 @@ describe('AgreementService', () => {
         });
     }
 
-    // Cuántas veces se ha creado algo de esa tabla
+    // How many times something of that table was created
     const createdOf = (entity: unknown) =>
         manager.create.mock.calls.filter((call: unknown[]) => call[0] === entity);
 
@@ -94,11 +94,11 @@ describe('AgreementService', () => {
             create: jest.fn((_entity: unknown, x: object) => x),
             update: jest.fn(),
         };
-        // Por defecto: una versión guardada y ninguna aceptación
+        // By default: one saved version and no acceptances
         manager.find.mockImplementation(async (entity: unknown) =>
             entity === AgreementVersion ? [versionFixture()] : [],
         );
-        // La transacción ejecuta su contenido con el mismo gestor falso
+        // The transaction runs its callback with the same fake manager
         dataSource = {
             manager,
             transaction: jest.fn((callback: (m: unknown) => unknown) => callback(manager)),
@@ -112,20 +112,20 @@ describe('AgreementService', () => {
     });
 
     describe('propose', () => {
-        it('da 404 si no participas en la conversación', async () => {
+        it('throws 404 when you are not in the conversation', async () => {
             setFindOne(new Map([[Conversation, null]]));
             await expect(service.propose(creditsTerms(), carla)).rejects.toThrow(NotFoundException);
         });
 
-        it('da 400 si con créditos no presta quien marca el anuncio', async () => {
+        it('throws 400 when, with credits, the one who performs is not the listing provider', async () => {
             setFindOne(new Map<unknown, unknown>([[Conversation, conversationOffer()]]));
             const dto = creditsTerms();
-            // En una oferta presta Ana (1); aquí se intenta que preste Beto (2)
+            // In an offer Ana (1) performs; here Beto (2) tries to perform
             dto.services = [{ ...creditsService, performerId: 2, recipientId: 1 }];
             await expect(service.propose(dto, beto)).rejects.toThrow(BadRequestException);
         });
 
-        it('da 409 si la conversación ya tiene un acuerdo abierto', async () => {
+        it('throws 409 when the conversation already has an open agreement', async () => {
             setFindOne(
                 new Map<unknown, unknown>([
                     [Conversation, conversationOffer()],
@@ -135,11 +135,11 @@ describe('AgreementService', () => {
             await expect(service.propose(creditsTerms(), beto)).rejects.toThrow(ConflictException);
         });
 
-        it('crea el acuerdo (oferta: presta el autor) y la aceptación de quien propone', async () => {
+        it('creates the agreement (offer: the author performs) and the acceptance of whoever proposes', async () => {
             setFindOne(
                 new Map<unknown, unknown>([
                     [Conversation, conversationOffer()],
-                    // 1ª llamada: ¿hay uno abierto? No. 2ª: la respuesta final.
+                    // 1st call: is there an open one? No. 2nd: the final response.
                     [Agreement, [null, agreementFixture(AgreementStatus.PROPOSED)]],
                 ]),
             );
@@ -160,7 +160,7 @@ describe('AgreementService', () => {
             expect(result.status).toBe(AgreementStatus.PROPOSED);
         });
 
-        it('en una petición presta quien contacta', async () => {
+        it('in a request the one who contacts performs', async () => {
             setFindOne(
                 new Map<unknown, unknown>([
                     [
@@ -182,17 +182,17 @@ describe('AgreementService', () => {
     });
 
     describe('counter', () => {
-        it('da 404 a una persona ajena', async () => {
+        it('throws 404 for a stranger', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.PROPOSED)]]));
             await expect(service.counter(5, creditsTerms(), carla)).rejects.toThrow(NotFoundException);
         });
 
-        it('da 409 si el acuerdo ya está activo', async () => {
+        it('throws 409 when the agreement is already active', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.ACTIVE)]]));
             await expect(service.counter(5, creditsTerms(), ana)).rejects.toThrow(ConflictException);
         });
 
-        it('crea la versión 2 y la deja como vigente', async () => {
+        it('creates version 2 and makes it the current one', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.PROPOSED, 1)]]));
 
             await service.counter(5, creditsTerms(), ana);
@@ -205,22 +205,22 @@ describe('AgreementService', () => {
     });
 
     describe('accept', () => {
-        it('da 409 si la versión ya no es la vigente', async () => {
+        it('throws 409 when the version is no longer the current one', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.PROPOSED, 2)]]));
             await expect(service.accept(5, { version: 1 }, ana)).rejects.toThrow(ConflictException);
             expect(createdOf(AgreementAcceptance)).toHaveLength(0);
         });
 
-        it('dos aceptaciones sobre versiones distintas: solo cuenta la vigente', async () => {
-            // Ana lee la versión 1, pero cuando consigue el bloqueo Beto ya había
-            // creado la versión 2. Al releer tras el bloqueo, su aceptación es obsoleta.
+        it('with two acceptances on different versions only the current one counts', async () => {
+            // Ana reads version 1, but when she gets the lock Beto has already
+            // created version 2. After the lock she reads again and her acceptance is outdated.
             setFindOne(
                 new Map<unknown, unknown>([
                     [
                         Agreement,
                         [
-                            agreementFixture(AgreementStatus.PROPOSED, 1), // lectura previa
-                            agreementFixture(AgreementStatus.PROPOSED, 2), // tras el bloqueo
+                            agreementFixture(AgreementStatus.PROPOSED, 1), // first read
+                            agreementFixture(AgreementStatus.PROPOSED, 2), // after the lock
                         ],
                     ],
                 ]),
@@ -231,7 +231,7 @@ describe('AgreementService', () => {
             expect(manager.update).not.toHaveBeenCalled();
         });
 
-        it('da 409 si ya habías aceptado esa versión', async () => {
+        it('throws 409 when you already accepted that version', async () => {
             setFindOne(
                 new Map<unknown, unknown>([
                     [Agreement, agreementFixture(AgreementStatus.PROPOSED, 1)],
@@ -241,7 +241,7 @@ describe('AgreementService', () => {
             await expect(service.accept(5, { version: 1 }, ana)).rejects.toThrow(ConflictException);
         });
 
-        it('con una sola aceptación no se activa', async () => {
+        it('with only one acceptance it does not activate', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.PROPOSED, 1)]]));
             manager.count.mockResolvedValue(1);
 
@@ -252,7 +252,7 @@ describe('AgreementService', () => {
             expect(manager.update).not.toHaveBeenCalled();
         });
 
-        it('con las dos aceptaciones se activa y crea el intercambio con 1 prestación (créditos)', async () => {
+        it('with both acceptances it activates and creates the exchange with 1 obligation (credits)', async () => {
             setFindOne(
                 new Map<unknown, unknown>([
                     [Agreement, agreementFixture(AgreementStatus.PROPOSED, 1)],
@@ -268,10 +268,10 @@ describe('AgreementService', () => {
             expect(createdOf(Obligation)).toHaveLength(1);
         });
 
-        it('en un trueque se crean 2 prestaciones', async () => {
+        it('in a swap 2 obligations are created', async () => {
             const swapServices = [
                 creditsService,
-                { performerId: 2, recipientId: 1, description: 'Clases de inglés', expectedMinutes: 60 },
+                { performerId: 2, recipientId: 1, description: 'English lessons', expectedMinutes: 60 },
             ];
             setFindOne(
                 new Map<unknown, unknown>([
@@ -288,12 +288,12 @@ describe('AgreementService', () => {
     });
 
     describe('cancel', () => {
-        it('da 409 si el acuerdo ya está activo', async () => {
+        it('throws 409 when the agreement is already active', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.ACTIVE)]]));
             await expect(service.cancel(5, ana)).rejects.toThrow(ConflictException);
         });
 
-        it('cancela un acuerdo pendiente', async () => {
+        it('cancels a pending agreement', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.PROPOSED)]]));
             await service.cancel(5, ana);
             expect(manager.update).toHaveBeenCalledWith(Agreement, { id: 5 }, { status: AgreementStatus.CANCELLED });
@@ -301,12 +301,12 @@ describe('AgreementService', () => {
     });
 
     describe('findOne', () => {
-        it('da 404 a una persona ajena', async () => {
+        it('throws 404 for a stranger', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.PROPOSED)]]));
             await expect(service.findOne(5, carla)).rejects.toThrow(NotFoundException);
         });
 
-        it('un participante ve el acuerdo y quién ha aceptado', async () => {
+        it('a participant sees the agreement and who has accepted', async () => {
             setFindOne(new Map([[Agreement, agreementFixture(AgreementStatus.PROPOSED)]]));
             manager.find.mockImplementation(async (entity: unknown) =>
                 entity === AgreementVersion ? [versionFixture()] : [{ user: { id: 2 } }],
