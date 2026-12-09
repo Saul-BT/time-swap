@@ -18,7 +18,7 @@ export class AgreementAcceptance {
     @ManyToOne(() => Agreement, { nullable: false, onDelete: 'CASCADE' })
     agreement!: Agreement;
 
-    // Qué versión se ha aceptado
+    // Which version was accepted
     @Column({ type: 'int' })
     version!: number;
 
