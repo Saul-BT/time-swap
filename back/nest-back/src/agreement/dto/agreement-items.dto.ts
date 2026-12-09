@@ -14,7 +14,7 @@ export class ServiceItemDto {
     @MaxLength(500, { message: 'description must be at most 500 characters' })
     description!: string;
 
-    // Tope de seguridad de un día, para evitar errores de teclado. Se puede cambiar.
+    // Safety cap of one day, to avoid typos. Can be changed.
     @IsInt({ message: 'expectedMinutes must be an integer' })
     @Min(1, { message: 'expectedMinutes must be at least 1' })
     @Max(1440, { message: 'expectedMinutes must be at most 1440' })

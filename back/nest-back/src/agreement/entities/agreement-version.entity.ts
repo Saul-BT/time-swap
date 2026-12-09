@@ -11,7 +11,7 @@ import { AgreementModality } from '../enums/agreement-modality.enum';
 import { ExchangeMode } from '../enums/exchange-mode.enum';
 import { Agreement } from './agreement.entity';
 
-// Un servicio concreto: quién lo presta, quién lo recibe, qué es y cuánto dura
+// A concrete service: who performs it, who receives it, what it is and how long it takes
 export interface ServiceItem {
     performerId: number;
     recipientId: number;
@@ -19,13 +19,13 @@ export interface ServiceItem {
     expectedMinutes: number;
 }
 
-// Un gasto previsto: de qué es y quién lo paga
+// An expected expense: what it is and who pays it
 export interface ExpenseItem {
     concept: string;
     responsibleId: number;
 }
 
-// No puede haber dos versiones con el mismo número en el mismo acuerdo
+// There cannot be two versions with the same number in the same agreement
 @Entity()
 @Unique(['agreement', 'version'])
 export class AgreementVersion {
@@ -47,7 +47,7 @@ export class AgreementVersion {
     @Column({ type: 'enum', enum: AgreementModality })
     modality!: AgreementModality;
 
-    // Zona aproximada o canal remoto. Nunca una dirección exacta (ADR 0004).
+    // Approximate area or remote channel. Never an exact address (ADR 0004).
     @Column({ type: 'varchar', length: 350, nullable: true })
     locationOrChannel?: string | null;
 

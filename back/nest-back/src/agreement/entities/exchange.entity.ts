@@ -14,7 +14,7 @@ export class Exchange {
     @PrimaryGeneratedColumn()
     id!: number;
 
-    // Un acuerdo da lugar a un solo intercambio
+    // An agreement gives rise to a single exchange
     @OneToOne(() => Agreement, { nullable: false, onDelete: 'CASCADE' })
     @JoinColumn()
     agreement!: Agreement;

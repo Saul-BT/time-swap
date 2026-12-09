@@ -20,7 +20,7 @@ export class AgreementTermsDto {
     @IsEnum(ExchangeMode, { message: 'exchangeMode must be timeCredits or directSwap' })
     exchangeMode!: ExchangeMode;
 
-    // Créditos: 1 servicio. Trueque: 2 servicios (uno por cada parte). Lo afina el servicio.
+    // Credits: 1 service. Swap: 2 services (one per side). The service refines this.
     @IsArray({ message: 'services must be an array' })
     @ArrayMinSize(1, { message: 'services must have at least 1 item' })
     @ArrayMaxSize(2, { message: 'services must have at most 2 items' })
@@ -31,7 +31,7 @@ export class AgreementTermsDto {
     @IsEnum(AgreementModality, { message: 'modality must be inPerson or remote' })
     modality!: AgreementModality;
 
-    // Obligatorio si es presencial. Zona aproximada o canal remoto, nunca una dirección exacta.
+    // Required when in person. Approximate area or remote channel, never an exact address.
     @ValidateIf((dto: AgreementTermsDto) => dto.modality === AgreementModality.IN_PERSON || dto.locationOrChannel !== undefined)
     @IsString({ message: 'locationOrChannel must be a string' })
     @IsNotEmpty({ message: 'locationOrChannel must not be empty' })

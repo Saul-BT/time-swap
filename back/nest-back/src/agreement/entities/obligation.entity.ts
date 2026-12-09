@@ -16,11 +16,11 @@ export class Obligation {
     @ManyToOne(() => Exchange, { nullable: false, onDelete: 'CASCADE' })
     exchange!: Exchange;
 
-    // Quien debe hacer la prestación
+    // Who must perform the service
     @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
     performer!: User;
 
-    // Quien la recibe
+    // Who receives it
     @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
     recipient!: User;
 
