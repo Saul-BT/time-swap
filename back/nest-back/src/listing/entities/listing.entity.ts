@@ -43,7 +43,7 @@ export class Listing {
     })
     startDateTime?: Date;
 
-     /** Fecha límite del anuncio. Si pasa, el anuncio caduca (ANU-02). Es opcional. */
+    /** Optional deadline. Once it passes, the listing expires (ANU-02). */
     @Column({ type: 'timestamptz', nullable: true })
     expiresAt?: Date | null;
 

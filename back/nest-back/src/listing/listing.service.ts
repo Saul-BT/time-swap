@@ -50,10 +50,7 @@ export class ListingService {
         }
     }
 
-    // ---------- Ayudantes privados ----------
-
-    // Los anuncios activos cuya fecha límite ya pasó se marcan como caducados.
-    // Se llama justo antes de listar o de cambiar de estado, así no hace falta ningún proceso programado.
+    // Lazy expiry, no scheduled job: called before listing or changing a status
     private async expireOverdue(): Promise<void> {
         await this.listingRepository.update(
             { status: ListingStatus.ACTIVE, expiresAt: LessThan(new Date()) },
@@ -61,7 +58,6 @@ export class ListingService {
         );
     }
 
-    // Convierte el texto de fecha en fecha y comprueba que es futura
     private parseExpiresAt(value?: string): Date | null {
         if (!value) return null;
         const date = new Date(value);
@@ -71,7 +67,6 @@ export class ListingService {
         return date;
     }
 
-    // Busca el anuncio y comprueba que quien pregunta es su autor (o superadmin)
     private async getOwned(user: UserActiveInterface, id: number): Promise<Listing> {
         const listing = await this.listingRepository.findOne({
             where: { id },
@@ -89,7 +84,6 @@ export class ListingService {
         return listing;
     }
 
-    // Cambia el estado solo si la tabla de transiciones lo permite
     private async applyStatus(listing: Listing, to: ListingStatus): Promise<ListingOutputDto> {
         if (!canTransition(listing.status, to)) {
             throw new ErrorManager('CONFLICT', `A listing cannot go from ${listing.status} to ${to}`);
@@ -100,8 +94,6 @@ export class ListingService {
         }
         return this.mapListingOutput(await this.listingRepository.save(listing));
     }
-
-    // ---------- Crear, editar, consultar ----------
 
     async create(user: UserActiveInterface, createDto: CreateListingDTO) {
         const listing = this.listingRepository.create();
@@ -150,7 +142,7 @@ export class ListingService {
             throw new ErrorManager('NOT_FOUND', 'Listing not found');
         }
 
-        // Solo se edita un anuncio activo o pausado
+        // Only active or paused listings can be edited
         if (listing.status !== ListingStatus.ACTIVE && listing.status !== ListingStatus.PAUSED) {
             throw new ErrorManager('FORBIDDEN', 'Listing cannot be edited in its current status');
         }
@@ -198,7 +190,6 @@ export class ListingService {
         return this.mapListingOutput(listing);
     }
 
-    // Mis anuncios: solo los del usuario, con filtro opcional por estado
     async mine(user: UserActiveInterface, dto: MineListingDTO): Promise<PaginatedResponse<ListingOutputDto>> {
         await this.expireOverdue();
 
@@ -258,7 +249,7 @@ export class ListingService {
             );
         }
 
-        // Si no se pide otro estado, el listado público solo enseña anuncios activos
+        // Public search shows only active listings unless another status is requested
         query.andWhere(
             'listing.status = :status',
             { status: searchDto.status ?? ListingStatus.ACTIVE },
@@ -318,26 +309,22 @@ export class ListingService {
         };
     }
 
-    // ---------- Cambios de estado ----------
-
-    // active -> paused
     async pause(user: UserActiveInterface, id: number): Promise<ListingOutputDto> {
         await this.expireOverdue();
         const listing = await this.getOwned(user, id);
         return this.applyStatus(listing, ListingStatus.PAUSED);
     }
 
-    // paused -> active (si ya venció la fecha, hay que renovar)
     async resume(user: UserActiveInterface, id: number): Promise<ListingOutputDto> {
         await this.expireOverdue();
         const listing = await this.getOwned(user, id);
+        // A paused listing whose deadline passed has to be renewed instead
         if (listing.expiresAt && listing.expiresAt < new Date()) {
             throw new ErrorManager('CONFLICT', 'Listing has expired, renew it instead');
         }
         return this.applyStatus(listing, ListingStatus.ACTIVE);
     }
 
-    // expired -> active, con una nueva fecha límite
     async renew(user: UserActiveInterface, id: number, dto: RenewListingDTO): Promise<ListingOutputDto> {
         await this.expireOverdue();
         const listing = await this.getOwned(user, id);
@@ -348,7 +335,7 @@ export class ListingService {
         return this.applyStatus(listing, ListingStatus.ACTIVE);
     }
 
-    // cualquier estado permitido -> removed. No cancela acuerdos ya formalizados.
+    // Does not cancel agreements already formalized
     async withdraw(user: UserActiveInterface, id: number): Promise<ListingOutputDto> {
         const listing = await this.getOwned(user, id);
         return this.applyStatus(listing, ListingStatus.REMOVED);

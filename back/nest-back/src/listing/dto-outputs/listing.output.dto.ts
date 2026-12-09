@@ -4,9 +4,9 @@ import { ListingMode } from '../enums/listing-mode.enum';
 import { ListingStatus } from '../enums/listing-status.enum';
 
 /**
- * Respuesta pública de un anuncio. A propósito NO incluye la entidad `author`
- * completa (llevaría email y otros datos privados): solo su id y su nombre.
- */
+ * Public listing response. It deliberately does NOT include the full `author`
+ * entity (it would carry email and other private data): only its id and name.
+ *  */
 export class ListingOutputDto {
     @ApiProperty() id!: number;
     @ApiProperty() title!: string;
