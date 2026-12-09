@@ -3,5 +3,6 @@ export enum AgreementStatus {
     PROPOSED = 'proposed',
     ACCEPTED = 'accepted',
     ACTIVE = 'active',
+    RESCHEDULE_PENDING = 'reschedulePending',
     CANCELLED = 'cancelled',
 }
