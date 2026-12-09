@@ -55,7 +55,8 @@ export class ListingController {
         return this.listingService.search(searchDto);
     }
 
-    // Must come before ":id" so "mine" is not read as an id    @Get('mine')
+    // Must come before ":id" so "mine" is not read as an id
+    @Get('mine')
     @Auth(Role.USER, Role.ADMIN)
     @ApiOperation({ summary: 'Mis anuncios, con filtro opcional por estado', description: 'ADMIN, USER' })
     @ApiResponse({ status: 200, description: 'Mis anuncios', type: PaginatedResponse<ListingOutputDto> })
