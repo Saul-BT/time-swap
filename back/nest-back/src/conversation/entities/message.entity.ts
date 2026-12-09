@@ -14,7 +14,7 @@ export class Message {
     @PrimaryGeneratedColumn()
     id!: number;
 
-    // Índice para que cargar los mensajes de una conversación sea rápido
+    // Index so loading the messages of a conversation is fast
     @Index()
     @ManyToOne(() => Conversation, (conversation) => conversation.messages, {
         nullable: false,
@@ -22,7 +22,7 @@ export class Message {
     })
     conversation!: Conversation;
 
-    // Quién lo escribió (siempre sale del token, nunca de lo que envíe el cliente)
+    // Who wrote it (always taken from the token, never from what the client sends)
     @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
     sender!: User;
 

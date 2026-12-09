@@ -10,23 +10,23 @@ import { Listing } from '../../listing/entities/listing.entity';
 import { User } from '../../user/entities/user.entity';
 import { Message } from './message.entity';
 
-// Una persona solo puede tener UNA conversación por anuncio.
-// Varias personas distintas sí pueden contactar con el mismo anuncio.
+// A user can only have ONE conversation per listing.
+// Different users can each contact the same listing.
 @Entity()
 @Unique(['listing', 'requester'])
 export class Conversation {
     @PrimaryGeneratedColumn()
     id!: number;
 
-    // El anuncio sobre el que se habla
+    // The listing being discussed
     @ManyToOne(() => Listing, { nullable: false, onDelete: 'CASCADE' })
     listing!: Listing;
 
-    // La persona que pulsó «Contactar»
+    // The user who pressed "Contact"
     @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
     requester!: User;
 
-    // El dueño del anuncio (el autor)
+    // The owner of the listing (its author)
     @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
     owner!: User;
 

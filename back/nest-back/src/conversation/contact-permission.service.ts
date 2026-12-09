@@ -3,13 +3,13 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class ContactPermissionService {
     /**
-     * ADR 0003: solo una solicitud de contacto ACEPTADA habilita la conversación.
+     * ADR 0003: only an ACCEPTED contact request enables a conversation.
      *
-     * TODO (issue #26): cuando exista la gestión de solicitudes, consultar aquí
-     * si hay una solicitud ACCEPTED entre las dos personas para este anuncio
-     * (y comprobar bloqueos cuando existan).
+     * TODO (issue #26): once contact request management exists, check here
+     * whether an ACCEPTED request exists between both users for this listing
+     * (and check blocks once they exist).
      *
-     * Mientras tanto, se deniega por defecto.
+     * Until then, it denies by default.
      */
     // eslint-disable-next-line @typescript-eslint/require-await
     async canStartConversation(

@@ -17,7 +17,7 @@ import { SendMessageDto } from './dto/send-message.dto';
 import { Conversation } from './entities/conversation.entity';
 import { Message } from './entities/message.entity';
 
-// Código de error de Postgres cuando se rompe una restricción única
+// Postgres error code for a unique constraint violation
 const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
@@ -32,14 +32,14 @@ export class ConversationService {
         private readonly contactPermission: ContactPermissionService,
     ) {}
 
-    // 1. Crear o recuperar la conversación de un anuncio
+    // Create or fetch the conversation of a listing
     async open(dto: OpenConversationDto, user: UserActiveInterface): Promise<ConversationOutputDto> {
         const listing = await this.listingRepo.findOne({
             where: { id: dto.listingId },
             relations: { author: true },
         });
 
-        // Si no existe o no está activo, decimos lo mismo: no está disponible
+        // Missing or not active: same answer, it is not available
         if (!listing || listing.status !== ListingStatus.ACTIVE) {
             throw new NotFoundException('Listing not available');
         }
@@ -48,11 +48,11 @@ export class ConversationService {
             throw new BadRequestException('You cannot contact your own listing');
         }
 
-        // ¿Ya había una conversación de esta persona con este anuncio? Se devuelve la misma.
+        // Already has a conversation with this listing: return the same one
         const existing = await this.findByListingAndRequester(listing.id, user.id);
         if (existing) return this.toConversationOutput(existing);
 
-        // Es nueva: ¿tiene permiso para empezarla? (ADR 0003, issue #26)
+        // It is new: is the user allowed to start it? (ADR 0003, issue #26)
         const allowed = await this.contactPermission.canStartConversation(
             user.id,
             listing.author.id,
@@ -73,7 +73,7 @@ export class ConversationService {
             const full = await this.findOneWithRelations(saved.id);
             return this.toConversationOutput(full!);
         } catch (error) {
-            // Dos clics a la vez: la base de datos rechaza el duplicado, devolvemos el que ganó
+            // Two clicks at once: the database rejects the duplicate, return the one that won
             if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
                 const again = await this.findByListingAndRequester(listing.id, user.id);
                 if (again) return this.toConversationOutput(again);
@@ -82,7 +82,7 @@ export class ConversationService {
         }
     }
 
-    // 2. Mis conversaciones (las que he iniciado y las de mis anuncios)
+    // My conversations (the ones I started and the ones on my listings)
     async findMine(user: UserActiveInterface): Promise<ConversationOutputDto[]> {
         const conversations = await this.conversationRepo.find({
             where: [{ requester: { id: user.id } }, { owner: { id: user.id } }],
@@ -92,7 +92,7 @@ export class ConversationService {
         return conversations.map((c) => this.toConversationOutput(c));
     }
 
-    // 3. y 5. Mensajes de una conversación (sirve también para recargar)
+    // Messages of a conversation (also used to reload)
     async getMessages(conversationId: number, user: UserActiveInterface): Promise<MessageOutputDto[]> {
         await this.getForParticipant(conversationId, user.id);
 
@@ -104,7 +104,6 @@ export class ConversationService {
         return messages.map((m) => this.toMessageOutput(m, conversationId));
     }
 
-    // 4. Enviar un mensaje
     async sendMessage(
         conversationId: number,
         dto: SendMessageDto,
@@ -112,12 +111,12 @@ export class ConversationService {
     ): Promise<MessageOutputDto> {
         await this.getForParticipant(conversationId, user.id);
 
-        // TODO (bloqueos, CON-08): comprobar aquí que ninguna de las partes ha bloqueado a la otra
+        // TODO (blocks, CON-08): check here that neither side has blocked the other
 
         const saved = await this.messageRepo.save(
             this.messageRepo.create({
                 conversation: { id: conversationId },
-                sender: { id: user.id }, // SIEMPRE el usuario del token
+                sender: { id: user.id }, // ALWAYS the user from the token
                 content: dto.content,
             }),
         );
@@ -130,9 +129,7 @@ export class ConversationService {
         };
     }
 
-    // ---------- Ayudantes privados ----------
-
-    // Devuelve la conversación solo si el usuario participa; si no, 404 (no revelamos que existe)
+    // Returns the conversation only if the user takes part; otherwise 404 (do not reveal it exists)
     private async getForParticipant(conversationId: number, userId: number): Promise<Conversation> {
         const conversation = await this.conversationRepo.findOne({
             where: [

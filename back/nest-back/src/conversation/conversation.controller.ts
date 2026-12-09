@@ -13,7 +13,7 @@ import { SendMessageDto } from './dto/send-message.dto';
 export class ConversationController {
     constructor(private readonly conversationService: ConversationService) {}
 
-    // Crear o recuperar la conversación de un anuncio
+    // Create or fetch the conversation of a listing
     @Post('open')
     @Auth(Role.USER, Role.ADMIN)
     open(
@@ -23,14 +23,14 @@ export class ConversationController {
         return this.conversationService.open(dto, user);
     }
 
-    // Mis conversaciones
+    // My conversations
     @Get()
     @Auth(Role.USER, Role.ADMIN)
     findMine(@ActiveUser() user: UserActiveInterface): Promise<ConversationOutputDto[]> {
         return this.conversationService.findMine(user);
     }
 
-    // Mensajes de una conversación (también para recargar)
+    // Messages of a conversation (also used to reload)
     @Get(':id/messages')
     @Auth(Role.USER, Role.ADMIN)
     getMessages(
@@ -40,7 +40,7 @@ export class ConversationController {
         return this.conversationService.getMessages(id, user);
     }
 
-    // Enviar un mensaje
+    // Send a message
     @Post(':id/messages')
     @Auth(Role.USER, Role.ADMIN)
     sendMessage(
