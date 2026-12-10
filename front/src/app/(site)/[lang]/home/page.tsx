@@ -18,6 +18,7 @@ export default async function LoggedHomePage() {
   const locale = await getLocale();
   const publishHref = localizePath(locale, "createAd");
   const listingsHref = localizePath(locale, "listings");
+  const myListingsHref = localizePath(locale, "myListings");
 
   return (
     <>
@@ -68,6 +69,9 @@ export default async function LoggedHomePage() {
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
             <Button variant="contained" href={publishHref}>
               {loggedHome.publish}
+            </Button>
+            <Button variant="outlined" href={myListingsHref}>
+              {loggedHome.myListings}
             </Button>
             <Button variant="outlined" href={listingsHref}>
               {loggedHome.discover}
