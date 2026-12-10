@@ -23,6 +23,18 @@ export type Listing = {
   hours: string;
 };
 
+/** `all` is the filter that shows every status, not a status itself. */
+export type ListingStatus = Exclude<
+  keyof Dictionary["myListings"]["status"],
+  "all"
+>;
+
+export type MyListing = Listing & {
+  status: ListingStatus;
+  /** ISO date, or `null` when the listing has no deadline. */
+  expiresAt: string | null;
+};
+
 /** `label` is the accessible name of the list, not a filter. */
 export type FilterId = Exclude<keyof Dictionary["hero"]["filters"], "label">;
 

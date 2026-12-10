@@ -28,11 +28,30 @@
     "balanceValue": "2 h",
     "attentionTitle": "Pendiente",
     "discover": "Descubrir",
-    "publish": "Publicar anuncio"
+    "publish": "Publicar anuncio",
+    "myListings": "Mis anuncios"
   },
   "browseListings": {
     "title": "Anuncios",
     "lead": "Interfaz temporal: un listado de ejemplo. La búsqueda real todavía no está.",
+    "back": "Volver al inicio"
+  },
+  "myListings": {
+    "title": "Mis anuncios",
+    "lead": "Aquí están todos los anuncios que has publicado, también los pausados y los caducados.",
+    "filtersLabel": "Filtrar por estado",
+    "status": {
+      "all": "Todos",
+      "active": "Activo",
+      "paused": "Pausado",
+      "expired": "Caducado",
+      "removed": "Retirado",
+      "draft": "Borrador",
+      "moderationHold": "En revisión"
+    },
+    "expiresOn": "Caduca el {date}",
+    "empty": "No tienes anuncios con este estado.",
+    "publish": "Publicar anuncio",
     "back": "Volver al inicio"
   },
   "listingDetail": {

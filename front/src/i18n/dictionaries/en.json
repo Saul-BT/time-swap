@@ -28,11 +28,30 @@
     "balanceValue": "2 h",
     "attentionTitle": "Pending",
     "discover": "Discover",
-    "publish": "Post a listing"
+    "publish": "Post a listing",
+    "myListings": "My listings"
   },
   "browseListings": {
     "title": "Listings",
     "lead": "Temporary interface: a sample list. Real search is not here yet.",
+    "back": "Back to home"
+  },
+  "myListings": {
+    "title": "My listings",
+    "lead": "All the listings you have posted, including paused and expired ones.",
+    "filtersLabel": "Filter by status",
+    "status": {
+      "all": "All",
+      "active": "Active",
+      "paused": "Paused",
+      "expired": "Expired",
+      "removed": "Withdrawn",
+      "draft": "Draft",
+      "moderationHold": "Under review"
+    },
+    "expiresOn": "Expires on {date}",
+    "empty": "You have no listings with this status.",
+    "publish": "Post a listing",
     "back": "Back to home"
   },
   "listingDetail": {
