@@ -51,6 +51,28 @@
     },
     "expiresOn": "Caduca el {date}",
     "empty": "No tienes anuncios con este estado.",
+    "actionsLabel": "Acciones del anuncio",
+    "actions": {
+      "pause": "Pausar",
+      "resume": "Reactivar",
+      "renew": "Renovar",
+      "withdraw": "Retirar"
+    },
+    "renewUntilLabel": "Nueva fecha de caducidad",
+    "errors": {
+      "mustRenew": {
+        "title": "Este anuncio ya ha caducado",
+        "body": "Ha pasado su fecha de caducidad, así que no se puede reactivar. Renuévalo con una fecha nueva."
+      },
+      "invalidDate": {
+        "title": "Revisa la fecha",
+        "body": "La nueva fecha de caducidad tiene que ser posterior a hoy."
+      },
+      "failed": {
+        "title": "No se pudo cambiar el anuncio",
+        "body": "Puede que su estado haya cambiado mientras tanto. Recarga la página e inténtalo de nuevo."
+      }
+    },
     "publish": "Publicar anuncio",
     "back": "Volver al inicio"
   },
