@@ -1,5 +1,6 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import type { Listing } from "./types";
+import type { Listing, ListingStatus, MyListing } from "./types";
 
 /** Sample content, standing in for author-written text. Not translated. */
 /*export const LISTINGS: readonly Listing[] = [
@@ -63,11 +64,14 @@ import type { Listing } from "./types";
   },
 ];*/
 
-export async function getListingsPaged(page: number, pageSize: number): Promise<Listing[]> {
+export async function getListingsPaged(
+  page: number,
+  pageSize: number,
+): Promise<Listing[]> {
   const response = await fetch(
     `${process.env.BACKEND_URL}/listing/search?page=${page}&pageSize=${pageSize}`,
     {
-      cache: 'no-store',
+      cache: "no-store",
     },
   );
 
@@ -80,12 +84,9 @@ export async function getListingsPaged(page: number, pageSize: number): Promise<
 }
 
 export async function getListingById(id: number): Promise<Listing> {
-  const response = await fetch(
-    `${process.env.BACKEND_URL}/listing/${id}`,
-    {
-      cache: 'no-store',
-    },
-  );
+  const response = await fetch(`${process.env.BACKEND_URL}/listing/${id}`, {
+    cache: "no-store",
+  });
 
   if (!response.ok) {
     console.log("Error while fetching listings: ", response.statusText);
@@ -93,4 +94,40 @@ export async function getListingById(id: number): Promise<Listing> {
   }
 
   return response.json();
+}
+
+/** `null` means there is no valid session, so the caller should send the user to sign in. */
+export async function getMyListings(
+  status?: ListingStatus,
+): Promise<MyListing[] | null> {
+  const token = (await cookies()).get("accessToken")?.value;
+
+  if (!token) {
+    return null;
+  }
+
+  const query = new URLSearchParams({ page: "1", pageSize: "20" });
+
+  if (status) {
+    query.set("status", status);
+  }
+
+  const response = await fetch(
+    `${process.env.BACKEND_URL}/listing/mine?${query}`,
+    {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  );
+
+  if (response.status === 401) {
+    return null;
+  }
+
+  if (!response.ok) {
+    console.log("Error while fetching my listings: ", response.statusText);
+    notFound();
+  }
+
+  return (await response.json()).list;
 }

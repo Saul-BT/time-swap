@@ -23,6 +23,18 @@ export type Listing = {
   hours: string;
 };
 
+/** `all` is the filter that shows every status, not a status itself. */
+export type ListingStatus = Exclude<
+  keyof Dictionary["myListings"]["status"],
+  "all"
+>;
+
+export type MyListing = Listing & {
+  status: ListingStatus;
+  /** ISO date, or `null` when the listing has no deadline. */
+  expiresAt: string | null;
+};
+
 /** `label` is the accessible name of the list, not a filter. */
 export type FilterId = Exclude<keyof Dictionary["hero"]["filters"], "label">;
 
@@ -74,8 +86,8 @@ export type RegisterInput = {
 };
 
 export type PreferencesInput = {
-  interests: Array<Number>;
-  skills: Array<Number>;
+  interests: Array<number>;
+  skills: Array<number>;
 };
 
 export type RegisterResult =
@@ -87,9 +99,7 @@ export type BackendError = {
   message: string;
 };
 
-export function isBackendError(
-  value: unknown,
-): value is BackendError {
+export function isBackendError(value: unknown): value is BackendError {
   return (
     typeof value === "object" &&
     value !== null &&
