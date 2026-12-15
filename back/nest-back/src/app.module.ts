@@ -12,8 +12,10 @@ import { CompanyModule } from './company/company.module';
 import MailModule from './mail/mail.module';
 import { NodemailerModule } from './mail/node-transporter.module';
 import { ProfileModule } from './profile/profile.module';
+import { ListingModule } from './listing/listing.module';
 //import SeederModule from './seeder/seeder.module';
 import { UserModule } from './user/user.module';
+import SeederModule from './seeder/seeder.module';
 import { APP_INTERCEPTOR, Reflector } from '@nestjs/core';
 //import { WrapperInterceptor } from './common/interceptors/standarized-output.interceptor';
 //import { JwtLanguageResolver } from './common/services/jwt-language-solver';
@@ -87,9 +89,10 @@ dotenv.config({ path: envFile }); // Configurar la variable global para el .env
         AuthModule,
         UserModule,
         //DevicesModule,
-        //SeederModule,
+        SeederModule,
         //ExamplesModule,
         CompanyModule,
+        ListingModule,
         NodemailerModule,
         ProfileModule,
         //I18nValidatorModule,

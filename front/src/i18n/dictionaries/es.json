@@ -131,6 +131,12 @@
     "title": "Personas que ya participan",
     "skillsLabel": "Habilidades de {name}"
   },
+  "profile": {
+    "skillsLabel": "Habilidades de {name}",
+    "backLink": "Volver al inicio",
+    "notFoundTitle": "Perfil no encontrado",
+    "notFoundBody": "Este perfil no existe o ya no está disponible."
+  },
   "dispute": {
     "label": "El freno",
     "title": "Si algo se tuerce, el relevo se para.",
@@ -142,6 +148,159 @@
     "create": "Crear mi cuenta",
     "signIn": "Entrar",
     "browse": "Solo mirar"
+  },
+  "signIn": {
+    "metadata": {
+      "title": "Entrar · Time Swap",
+      "description": "Entra para seguir donde lo dejaste."
+    },
+    "title": "Ya estás de vuelta",
+    "lead": "Entra para seguir donde lo dejaste.",
+    "form": {
+      "label": "Acceso",
+      "emailLabel": "Correo electrónico",
+      "emailPlaceholder": "nombre@correo.com",
+      "passwordLabel": "Contraseña",
+      "forgotPassword": "No la recuerdo",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "remember": "No cerrar sesión en este dispositivo",
+      "submit": "Entrar"
+    },
+    "noAccount": "¿Todavía no tienes cuenta?",
+    "createAccount": "Crear una cuenta",
+    "conduct": {
+      "before": "Al entrar aceptas el ",
+      "link": "código de conducta",
+      "after": " de la comunidad."
+    },
+    "errors": {
+      "credentials": {
+        "title": "El correo o la contraseña no coinciden",
+        "body": "Revisa los dos campos e inténtalo de nuevo."
+      },
+      "tooManyAttempts": {
+        "title": "Demasiados intentos",
+        "body": "Hemos bloqueado el acceso durante un rato. Si no recuerdas la contraseña, pide un enlace para cambiarla."
+      },
+      "suspended": {
+        "title": "Esta cuenta está suspendida",
+        "body": "Alguien del equipo la está revisando. Te escribiremos al correo con el que te registraste."
+      },
+      "unverified": {
+        "title": "Todavía no has verificado el correo",
+        "body": "Busca el enlace que te enviamos al registrarte. Hasta entonces puedes mirar, pero no escribir a nadie."
+      },
+      "sessionExpired": {
+        "title": "La sesión ha caducado",
+        "body": "Vuelve a entrar para seguir donde lo dejaste. Tus horas y tus acuerdos siguen ahí."
+      },
+      "backendDown": {
+        "title": "No se pudo contactar con el servidor",
+        "body": "El servidor no está disponible. Por favor contacta con un administrator o inténtalo después."
+      }
+    },
+    "panel": {
+      "eyebrow": "Mientras no estabas",
+      "title": "Alguien de tu zona pidió exactamente lo que tú sabes hacer.",
+      "body": "Las solicitudes de contacto esperan hasta que las contestas. Ninguna caduca sin avisarte.",
+      "factsLabel": "Reglas de la cuenta",
+      "facts": {
+        "oneHourOneCredit": "= 1 crédito, siempre",
+        "debitLimit": "saldo mínimo permitido",
+        "noMoney": "nunca se convierte en dinero"
+      }
+    }
+  },
+  "register": {
+    "metadata": {
+      "title": "Crear cuenta · Time Swap",
+      "description": "Crea tu cuenta en Time Swap: unos pocos datos y nada más."
+    },
+    "header": {
+      "hasAccount": "¿Ya tienes cuenta?",
+      "signIn": "Entrar"
+    },
+    "stepper": {
+      "label": "Progreso del registro",
+      "account": "Tu cuenta",
+      "password": "Contraseña",
+      "profile": "Sobre ti"
+    },
+    "account": {
+      "title": "Vamos a crear tu cuenta",
+      "lead": "",
+      "fullNameLabel": "Nombre y apellidos",
+      "postalCodeLabel": "Código postal",
+      "postalCodePlaceholder": "28080",
+      "postalCodeHint": "Solo para mostrarte intercambios cerca. Nunca se hace pública.",
+      "nicknameLabel": "Nickname",
+      "nicknamePlaceholder": "marta_r",
+      "nicknameHint": "Es lo que verá la comunidad. No hace falta tu nombre completo.",
+      "emailLabel": "Correo electrónico",
+      "emailPlaceholder": "nombre@correo.com",
+      "submit": "Continuar"
+    },
+    "password": {
+      "title": "Elige una contraseña",
+      "lead": "Solo tú la conoces. Que sea larga y que no la uses en ningún otro sitio.",
+      "rules": "Mínimo 8 caracteres, sin espacios, con al menos una mayúscula, una minúscula, un número y un símbolo.",
+      "weakTitle": "La contraseña no cumple los requisitos",
+      "weakBody": "Necesita al menos 8 caracteres, sin espacios, con una mayúscula, una minúscula, un número y un símbolo (por ejemplo ! @ # $ % & * ?).",
+      "mismatchTitle": "Las contraseñas no coinciden",
+      "mismatchBody": "Revisa los dos campos: tienen que ser exactamente iguales.",
+      "passwordLabel": "Contraseña",
+      "confirmPasswordLabel": "Confirma la contraseña",
+      "showPassword": "Ver",
+      "hidePassword": "Ocultar",
+      "back": "Atrás",
+      "continue": "Continuar",
+      "strength": {
+        "veryWeak": "Muy débil",
+        "weak": "Débil",
+        "fair": "Regular",
+        "good": "Buena",
+        "excellent": "Excelente",
+        "ariaLabel": "Seguridad de la contraseña",
+        "ariaLabelWithLevel": "Seguridad de la contraseña: {level}"
+      }
+    },
+    "profile": {
+      "title": "Cuéntanos algo más",
+      "lead": "Esto no hace falta para tener cuenta. Puedes rellenarlo ahora o dejarlo para otro día.",
+      "skillsLegend": "Habilidades: lo que sabes hacer",
+      "interestsLegend": "Intereses: lo que te gustaría recibir",
+      "back": "Atrás",
+      "skip": "Rellenar más tarde",
+      "save": "Guardar y terminar"
+    },
+    "errors": {
+      "mailTaken": {
+        "title": "Ese correo ya está registrado",
+        "body": "Si es tuyo, entra con él o recupera el acceso. Si no, usa otro correo."
+      },
+      "invalid": {
+        "title": "Revisa los datos",
+        "body": "Algún campo no tiene el formato esperado. El nombre empieza por mayúscula y la contraseña lleva mayúscula, minúscula, número y símbolo."
+      },
+      "tooManyAttempts": {
+        "title": "Demasiados intentos",
+        "body": "Espera unos minutos antes de volver a probar."
+      },
+      "backendDown": {
+        "title": "No se pudo contactar con el servidor",
+        "body": "El servidor no está disponible. Inténtalo de nuevo más tarde."
+      }
+    }
+  },
+  "recoverAccess": {
+    "metadata": {
+      "title": "Recuperar el acceso · Time Swap",
+      "description": "Pide un enlace para cambiar la contraseña."
+    },
+    "title": "Recuperar el acceso",
+    "lead": "Esta pantalla todavía no está construida. Cuando lo esté, te enviaremos un enlace de un solo uso al correo con el que te registraste.",
+    "backToSignIn": "Volver a entrar"
   },
   "footer": {
     "tagline": "Time Swap · banco de tiempo vecinal",
