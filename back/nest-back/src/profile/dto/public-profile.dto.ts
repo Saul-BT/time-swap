@@ -1,7 +1,7 @@
 /**
- * Estado vacío de reputación (CA-6): la ausencia de valoraciones se expresa
- * como falta de historial, nunca como mala reputación. Se rellenará de
- * verdad cuando exista INT-05.
+ * Empty reputation state (CA-6): having no reviews is shown as having no
+ * history, never as a bad reputation. It will be filled for real once
+ * INT-05 exists.
  */
 export class ReputationSummaryDto {
     hasHistory!: boolean;
@@ -9,7 +9,7 @@ export class ReputationSummaryDto {
     byService?: { service: string; score: number }[];
 }
 
-/** Se rellenará de verdad cuando exista el bloque ANU (anuncios). */
+/** One of the member's active listings. */
 export class ActiveListingSummaryDto {
     id!: number;
     title!: string;

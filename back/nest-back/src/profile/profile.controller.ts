@@ -1,14 +1,14 @@
 import { Controller, Get, Param, ParseIntPipe, Req, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { OptionalAuthGuard } from 'src/auth/guard/optional-auth.guard';
-import { UserActiveInterface } from 'src/common/interfaces/user-active.interface';
+import type { UserActiveInterface } from 'src/common/interfaces/user-active.interface';
 import { PublicProfileDto } from './dto/public-profile.dto';
 import { ProfileService } from './profile.service';
 
 /**
- * Endpoint de consulta del perfil público (sub-issue #23 de #22). Ruta
- * pública: acepta tanto visitantes sin sesión como miembros autenticados,
- * y varía la respuesta según quién pregunta (OptionalAuthGuard).
+ * Public profile endpoint (sub-issue #23 of #22). Public route: it accepts
+ * both visitors without a session and signed-in members, and the response
+ * changes depending on who asks (OptionalAuthGuard).
  */
 @ApiTags('profile - Perfil público de miembro (issue #22)')
 @Controller('profile')

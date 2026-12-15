@@ -8,7 +8,7 @@ import { ProfileService } from './profile.service';
 @Module({
     imports: [
         TypeOrmModule.forFeature([User]),
-        forwardRef(() => AuthModule), // Necesario para inyectar JwtService en OptionalAuthGuard
+        forwardRef(() => AuthModule), // Needed to inject JwtService into OptionalAuthGuard
     ],
     controllers: [ProfileController],
     providers: [ProfileService],
