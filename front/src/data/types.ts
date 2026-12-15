@@ -86,8 +86,8 @@ export type RegisterInput = {
 };
 
 export type PreferencesInput = {
-  interests: Array<Number>;
-  skills: Array<Number>;
+  interests: Array<number>;
+  skills: Array<number>;
 };
 
 export type RegisterResult =
@@ -99,9 +99,7 @@ export type BackendError = {
   message: string;
 };
 
-export function isBackendError(
-  value: unknown,
-): value is BackendError {
+export function isBackendError(value: unknown): value is BackendError {
   return (
     typeof value === "object" &&
     value !== null &&
