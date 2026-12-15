@@ -1,16 +1,19 @@
-import { Button, Grid, Stack, Typography } from "@mui/material";
+import { Button, Grid, Stack, TextField, Typography } from "@mui/material";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Section from "@/components/layout/Section";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
+import FormNotice from "@/components/ui/FormNotice";
 import ListingCard from "@/components/ui/ListingCard";
 import { getMyListings } from "@/data/listings";
+import { isMyListingsErrorId, LISTING_ACTIONS } from "@/data/my-listings";
 import type { ListingStatus } from "@/data/types";
 import { getDictionary, getLocale } from "@/i18n/dictionary";
 import { localizePath } from "@/i18n/routes";
 import { interpolate } from "@/lib/i18n/interpolate";
 import { bareList } from "@/theme/rules";
+import { changeListingStatus } from "./actions";
 
 const STATUS_FILTERS: readonly ListingStatus[] = [
   "active",
@@ -20,7 +23,7 @@ const STATUS_FILTERS: readonly ListingStatus[] = [
 ];
 
 type MyListingsPageProps = {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; error?: string }>;
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,8 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MyListingsPage({
   searchParams,
 }: MyListingsPageProps) {
-  const { status: requested } = await searchParams;
+  const { status: requested, error: reported } = await searchParams;
   const status = STATUS_FILTERS.find((item) => item === requested);
+  const error = isMyListingsErrorId(reported) ? reported : undefined;
 
   const { myListings } = await getDictionary();
   const locale = await getLocale();
@@ -44,6 +48,10 @@ export default async function MyListingsPage({
 
   const pageHref = localizePath(locale, "myListings");
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
+  const changeStatus = changeListingStatus.bind(null, locale);
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
 
   return (
     <>
@@ -56,6 +64,12 @@ export default async function MyListingsPage({
           <Typography variant="body1" sx={{ mb: 3, maxWidth: 640 }}>
             {myListings.lead}
           </Typography>
+
+          {error ? (
+            <FormNotice tone="error" title={myListings.errors[error].title}>
+              {myListings.errors[error].body}
+            </FormNotice>
+          ) : null}
 
           <Stack
             component="nav"
@@ -113,6 +127,55 @@ export default async function MyListingsPage({
                         : null}
                     </Typography>
                     <ListingCard listing={listing} />
+                    {LISTING_ACTIONS[listing.status].length > 0 ? (
+                      <Stack
+                        role="group"
+                        aria-label={`${myListings.actionsLabel}: ${listing.title}`}
+                        direction="row"
+                        spacing={1}
+                        useFlexGap
+                        sx={{ flexWrap: "wrap", alignItems: "flex-end" }}
+                      >
+                        {LISTING_ACTIONS[listing.status].map((action) => (
+                          <Stack
+                            key={action}
+                            component="form"
+                            action={changeStatus}
+                            direction="row"
+                            spacing={1}
+                            sx={{ alignItems: "flex-end" }}
+                          >
+                            <input type="hidden" name="id" value={listing.id} />
+                            <input type="hidden" name="action" value={action} />
+                            <input
+                              type="hidden"
+                              name="filter"
+                              value={status ?? ""}
+                            />
+                            {action === "renew" ? (
+                              <TextField
+                                type="date"
+                                name="expiresAt"
+                                label={myListings.renewUntilLabel}
+                                size="small"
+                                required
+                                slotProps={{
+                                  inputLabel: { shrink: true },
+                                  htmlInput: { min: tomorrow },
+                                }}
+                              />
+                            ) : null}
+                            <Button
+                              type="submit"
+                              variant="outlined"
+                              size="small"
+                            >
+                              {myListings.actions[action]}
+                            </Button>
+                          </Stack>
+                        ))}
+                      </Stack>
+                    ) : null}
                   </Stack>
                 </Grid>
               ))}

@@ -51,6 +51,28 @@
     },
     "expiresOn": "Expires on {date}",
     "empty": "You have no listings with this status.",
+    "actionsLabel": "Listing actions",
+    "actions": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "renew": "Renew",
+      "withdraw": "Withdraw"
+    },
+    "renewUntilLabel": "New expiry date",
+    "errors": {
+      "mustRenew": {
+        "title": "This listing has already expired",
+        "body": "Its expiry date has passed, so it cannot be resumed. Renew it with a new date."
+      },
+      "invalidDate": {
+        "title": "Check the date",
+        "body": "The new expiry date has to be later than today."
+      },
+      "failed": {
+        "title": "The listing could not be changed",
+        "body": "Its status may have changed in the meantime. Reload the page and try again."
+      }
+    },
     "publish": "Post a listing",
     "back": "Back to home"
   },

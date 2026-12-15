@@ -35,6 +35,11 @@ export type MyListing = Listing & {
   expiresAt: string | null;
 };
 
+/** Each one is also the last segment of its backend route, as in `/listing/:id/pause`. */
+export type ListingAction = keyof Dictionary["myListings"]["actions"];
+
+export type MyListingsErrorId = keyof Dictionary["myListings"]["errors"];
+
 /** `label` is the accessible name of the list, not a filter. */
 export type FilterId = Exclude<keyof Dictionary["hero"]["filters"], "label">;
 
