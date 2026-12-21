@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { ErrorManager } from 'src/common/error-handling/error.manager';
 import type { UserActiveInterface } from 'src/common/interfaces/user-active.interface';
 import { User } from 'src/user/entities/user.entity';
 import { ProfileVisibility } from 'src/user/enums/profile-visibility.enum';
@@ -33,14 +34,14 @@ export class ProfileService {
 
         // CA-11: no difference between missing, suspended or withdrawn
         if (!user) {
-            throw new NotFoundException('Profile not available');
+            throw new ErrorManager('NOT_FOUND', 'Profile not available');
         }
 
         const isOwnProfile = viewer?.id === user.id;
 
         // The owner decides whether visitors can see the profile (CA-4, CA-5)
         if (!viewer && !isOwnProfile && user.profileVisibility !== ProfileVisibility.PUBLIC) {
-            throw new UnauthorizedException('Sign in required to view this profile');
+            throw new ErrorManager('UNAUTHORIZED', 'Sign in required to view this profile');
         }
 
         // TODO issue #32 / CON-08: a blocked member cannot see the profile of

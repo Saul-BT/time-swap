@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/require-await */
-import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Role } from 'src/common/enums/role.enum';
@@ -41,13 +40,13 @@ describe('ProfileService', () => {
     it('throws 404 when the member does not exist', async () => {
         repo.findOne.mockResolvedValue(null);
 
-        await expect(service.getPublicProfile(99, beto)).rejects.toBeInstanceOf(NotFoundException);
+        await expect(service.getPublicProfile(99, beto)).rejects.toMatchObject({ type: 'NOT_FOUND' });
     });
 
     it('throws 401 when a visitor asks for a members only profile', async () => {
         repo.findOne.mockResolvedValue(userFixture());
 
-        await expect(service.getPublicProfile(1, undefined)).rejects.toBeInstanceOf(UnauthorizedException);
+        await expect(service.getPublicProfile(1, undefined)).rejects.toMatchObject({ type: 'UNAUTHORIZED' });
     });
 
     it('lets a visitor see a public profile', async () => {
