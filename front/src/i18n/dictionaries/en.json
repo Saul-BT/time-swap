@@ -133,6 +133,16 @@
   },
   "profile": {
     "skillsLabel": "Skills of {name}",
+    "interestsLabel": "Interests of {name}",
+    "aboutTitle": "About me",
+    "skillsTitle": "What they can do",
+    "interestsTitle": "What they would like to receive",
+    "verified": "Verified account",
+    "ownProfile": "This is your profile. Only you can see the fields you hide.",
+    "listingsTitle": "Active listings",
+    "noListings": "No active listings yet.",
+    "reputationTitle": "Reviews",
+    "noReputation": "No reviews yet.",
     "backLink": "Back to home",
     "notFoundTitle": "Profile not found",
     "notFoundBody": "This profile doesn't exist or is no longer available."
