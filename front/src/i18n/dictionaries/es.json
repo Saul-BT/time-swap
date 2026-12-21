@@ -133,6 +133,16 @@
   },
   "profile": {
     "skillsLabel": "Habilidades de {name}",
+    "interestsLabel": "Intereses de {name}",
+    "aboutTitle": "Sobre mí",
+    "skillsTitle": "Lo que sabe hacer",
+    "interestsTitle": "Lo que le gustaría recibir",
+    "verified": "Cuenta verificada",
+    "ownProfile": "Este es tu perfil. Los campos que ocultes solo los ves tú.",
+    "listingsTitle": "Anuncios activos",
+    "noListings": "Todavía no tiene anuncios activos.",
+    "reputationTitle": "Valoraciones",
+    "noReputation": "Todavía no tiene valoraciones.",
     "backLink": "Volver al inicio",
     "notFoundTitle": "Perfil no encontrado",
     "notFoundBody": "Este perfil no existe o ya no está disponible."

@@ -46,6 +46,27 @@ export type Member = {
   skills: readonly string[];
 };
 
+/** What `GET /profile/:userId` returns, already filtered for whoever asks. */
+export type PublicProfile = {
+  id: number;
+  /** Member-written text. Not translated. */
+  name: string;
+  /** Member-written text. Not translated. */
+  presentation: string | null;
+  areaZone: string | null;
+  modalities: string[];
+  skills: string[];
+  interests: string[];
+  verified: boolean;
+  isOwnProfile: boolean;
+  activeListings: { id: number; title: string }[];
+  reputation: { hasHistory: boolean };
+};
+
+export type PublicProfileResult =
+  | { ok: true; profile: PublicProfile }
+  | { ok: false; reason: "notFound" | "signInRequired" };
+
 export type NavigationLinkId = keyof Dictionary["nav"];
 export type FooterLinkId = keyof Dictionary["footer"]["links"];
 
@@ -74,8 +95,8 @@ export type RegisterInput = {
 };
 
 export type PreferencesInput = {
-  interests: Array<Number>;
-  skills: Array<Number>;
+  interests: Array<number>;
+  skills: Array<number>;
 };
 
 export type RegisterResult =
@@ -87,9 +108,7 @@ export type BackendError = {
   message: string;
 };
 
-export function isBackendError(
-  value: unknown,
-): value is BackendError {
+export function isBackendError(value: unknown): value is BackendError {
   return (
     typeof value === "object" &&
     value !== null &&
